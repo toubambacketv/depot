@@ -17,13 +17,13 @@ Chaque dossier contient une seule page HTML autonome (HTML, CSS et JavaScript da
 
 ## Lancer en local
 
-Ouvrir le fichier `index.html` du dossier voulu dans un navigateur, ou servir le dossier :
+Rien à installer : il suffit de Python 3 (ou de n’importe quel serveur de fichiers statiques).
 
 ```
-python3 -m http.server 8000
+./lancer.sh          # ou : python3 -m http.server 8000
 ```
 
-puis aller sur http://localhost:8000/demo/.
+puis aller sur http://localhost:8000/ (site vitrine), http://localhost:8000/demo/ (application) ou http://localhost:8000/mobile/ (version téléphone). En local, les liens du site vitrine et de la version mobile ouvrent les pages du dépôt au lieu des versions publiées sur claude.ai.
 
 Les fonctions d’IA (Vigie et la lecture des factures) utilisent le moteur des artefacts de claude.ai (`window.claude.use('sample')`). En local, elles s’affichent comme indisponibles ; le reste de l’application fonctionne.
 
