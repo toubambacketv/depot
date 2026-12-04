@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numevia mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product on a phone: calm, reassuring, one thumb
+   IDEA the device's carte grise in your pocket, and notifications that bring you back to it
+   PICTURE a real phone: lock screen with Numevia notifications, then the app
+   COLOUR sage ground, white surfaces, deep Numevia green, orange for what needs action
+   TYPE Inter Tight 700 + Inter
+   LAYOUT laptop: phone centred with a short guide beside it; phone: the app fills the screen */
+:root{color-scheme:light dark;--bg:light-dark(#eef2ea,#0c1310);--panel:light-dark(#ffffff,#141d18);--ink:light-dark(#12201a,#e7eee9);--mute:light-dark(#53645c,#9db0a6);--line:light-dark(#dbe3da,#27342d);--g:light-dark(#0e4d35,#6fd3a1);--gs:light-dark(#e1eee5,#173126);--paper:light-dark(#e7eee0,#18241d);--warn:light-dark(#a9430a,#ffab73);--warnbg:light-dark(#fcede2,#3a2414);--on:light-dark(#ffffff,#0c1310);--stage:light-dark(#dfe7da,#070b09)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.stage{min-height:100%;display:flex;align-items:center;justify-content:center;gap:56px;padding:24px 16px}
+.guide{max-width:330px}
+.guide h1{font:700 40px/1.05 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.guide p{color:var(--mute);margin:0 0 12px}
+.guide ol{padding-left:20px;margin:0 0 14px;color:var(--mute)}
+.guide a{color:var(--g);font-weight:600}
+.phone{width:390px;height:min(844px,calc(100vh - 48px));min-height:640px;border-radius:54px;background:#0b0f0d;padding:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45),inset 0 0 0 2px #2a312d;flex:none}
+.scr{position:relative;width:100%;height:100%;border-radius:43px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.sb{height:50px;display:flex;justify-content:space-between;align-items:center;padding:6px 30px 0;font-weight:600;font-size:15px;flex:none;position:relative;z-index:3}
+.sb .isl{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:120px;height:34px;border-radius:20px;background:#000}
+.sb svg{display:block}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 18px 24px;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--panel);padding:6px 6px 22px}
+.tabbar button{background:none;border:0;color:var(--mute);font:inherit;font-size:11px;font-weight:500;display:grid;justify-items:center;gap:2px;min-height:48px;cursor:pointer;padding:4px 0}
+.tabbar button[aria-current=page]{color:var(--g);font-weight:700}
+@media(max-width:860px){.guide{display:none}.stage{padding:0;display:block;height:100%}.phone{width:100%;height:100%;min-height:0;border-radius:0;padding:0;box-shadow:none;background:none}.scr{border-radius:0}.sb{display:none}.lock .sb{display:flex}}
+/* lock screen */
+.lock{background:radial-gradient(120% 80% at 20% 0%,#2f7a55 0%,#0e4d35 45%,#06261a 100%);color:#fff}
+.lock .body{padding:0 12px 18px;display:flex;flex-direction:column}
+.clock{text-align:center;margin:18px 0 26px}
+.clock small{display:block;font-size:17px;font-weight:500;opacity:.9}
+.clock b{display:block;font:600 84px/1 'Inter Tight',Inter,sans-serif;letter-spacing:-.03em}
+.notif{display:flex;gap:10px;width:100%;text-align:left;color:#fff;font:inherit;border:0;border-radius:20px;padding:12px 14px;margin-bottom:8px;background:rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);cursor:pointer}
+.notif .ap{width:36px;height:36px;border-radius:9px;background:#fff;display:grid;place-items:center;flex:none}
+.notif .tx{flex:1;font-size:14px;line-height:1.35}
+.notif .hd{display:flex;justify-content:space-between;gap:8px;font-size:13px;opacity:.85}
+.notif b{display:block;font-size:14.5px}
+.unlock{margin-top:auto;align-self:center;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:99px;padding:0 22px;min-height:46px;font:inherit;font-weight:600;cursor:pointer}
+/* app */
+h2{font:700 28px/1.1 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em;margin:6px 0 4px}
+h3{font:600 17px/1.3 'Inter Tight',Inter,sans-serif;margin:18px 0 8px}
+p{margin:0 0 8px}
+.sub{color:var(--mute);font-size:14px}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 -6px}
+.nav button{background:none;border:0;color:var(--g);font:inherit;font-weight:600;font-size:16px;display:flex;align-items:center;gap:2px;min-height:44px;padding:0 6px;cursor:pointer}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.paper{background-color:var(--paper);background-image:repeating-radial-gradient(circle at 115% -20%,transparent 0 9px,color-mix(in srgb,var(--g) 8%,transparent) 9px 10px)}
+.score{display:flex;align-items:center;gap:14px}
+.score b{font:700 26px/1 'Inter Tight',Inter,sans-serif}
+.row{display:flex;gap:10px;align-items:center}
+.todo{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px;cursor:pointer}
+.todo .bi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--gs);color:var(--g)}
+.todo.w .bi{background:var(--warnbg);color:var(--warn)}
+.todo span{font-size:14.5px;line-height:1.4}
+.dev{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px;cursor:pointer}
+.ico{width:42px;height:42px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;color:var(--g);flex:none}
+.dev b{display:block;font-size:15px;line-height:1.3}.dev small{color:var(--mute);font-size:13px}
+.pill{display:inline-flex;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--gs);color:var(--g);white-space:nowrap}
+.pill.w{background:var(--warnbg);color:var(--warn)}.pill.x{background:var(--line);color:var(--mute)}
+.cg{border:1px solid var(--line);border-radius:20px;padding:16px}
+.cg .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding-bottom:12px;margin-bottom:12px;border-bottom:1px dashed color-mix(in srgb,var(--g) 35%,transparent)}
+.cg .top span{font-size:12px;color:var(--mute)}
+.cg .top strong{display:block;font:700 20px/1.15 'Inter Tight',Inter,sans-serif;margin-top:2px}
+.qr{width:72px;height:72px;background:#fff;border-radius:8px;padding:4px;flex:none}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.f .k{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}
+.f .k i{font-style:normal;font-weight:700;font-size:11px;min-width:22px;height:18px;padding:0 3px;border-radius:4px;display:grid;place-items:center;background:var(--g);color:var(--on)}
+.f b{display:block;font-size:14px;font-weight:600;margin-top:2px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.acts button{display:grid;justify-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 6px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;min-height:76px}
+.acts button svg{color:var(--g)}
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:50px;width:100%;border-radius:14px;border:1px solid transparent;background:var(--g);color:var(--on);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+.btn.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 55%,transparent);outline-offset:2px}
+.stack>*+*{margin-top:10px}
+.ok{background:var(--gs);border-radius:14px;padding:12px;font-size:14.5px}
+.alert{background:var(--warnbg);border-radius:14px;padding:12px;font-size:14.5px}
+.quote{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--panel);margin-bottom:10px}
+.quote.best{border:2px solid var(--g)}
+.quote .pr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px}
+.quote .pr b{font:700 26px/1 'Inter Tight',Inter,sans-serif;white-space:nowrap}
+.quote s{color:var(--mute);font-size:14px}
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:13px;text-align:center}
+.cmp div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 4px}
+.cmp b{display:block;font-size:16px}
+.steps label{display:flex;gap:12px;align-items:flex-start;font-size:15px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.steps label:first-child{border-top:0}
+.steps input{width:22px;height:22px;accent-color:var(--g);flex:none;margin:0}
+label.fl{display:grid;gap:5px;font-weight:600;font-size:13px;margin-bottom:10px}
+input,select,textarea{font:inherit;font-size:16px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);width:100%}
+textarea{min-height:46px;resize:none}
+.lu{outline:2px solid color-mix(in srgb,var(--g) 40%,transparent)}
+.vf{position:relative;height:300px;border-radius:22px;background:#0a0f0c;overflow:hidden;display:grid;place-items:center;color:#cfe;margin:10px 0 12px}
+.vf .doc{width:62%;height:76%;background:#f4f2ea;border-radius:6px;transform:rotate(-4deg);box-shadow:0 10px 30px rgba(0,0,0,.5);padding:14px}
+.vf .doc i{display:block;height:7px;border-radius:3px;background:#cfd5cc;margin-bottom:9px}
+.vf .cn{position:absolute;width:44px;height:44px;border:3px solid #6fd3a1}
+.vf .scanl{position:absolute;left:12%;right:12%;height:2px;background:#6fd3a1;box-shadow:0 0 12px #6fd3a1;top:20%}
+@media(prefers-reduced-motion:no-preference){.vf.go .scanl{animation:sc 1.4s ease-in-out infinite alternate}@keyframes sc{to{top:80%}}}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.chat{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:86%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--g);color:var(--on);border-bottom-right-radius:5px}
+.msg.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg .ia{display:block;font-size:11px;font-weight:600;color:var(--mute);margin-bottom:3px}
+.msg .btn{min-height:42px;font-size:14px;margin-top:8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips button{flex:none;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:0 12px;min-height:36px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--g);color:var(--on);border-color:var(--g)}
+.compose{flex:none;display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel)}
+.compose button{flex:none;width:46px;min-height:46px;border-radius:50%;border:0;background:var(--g);color:var(--on);display:grid;place-items:center;cursor:pointer}
+.compose button:disabled{opacity:.4}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
+.tg:first-child{border-top:0}
+.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;min-height:0;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;border:0;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw:checked{background:var(--g)}.sw:checked::after{left:23px}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:14px;z-index:9}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;max-height:240px;overflow:auto}
+.note{font-size:12px;color:var(--mute);margin-top:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="guide">
+    <h1>Numevia dans la poche</h1>
+    <p>La démo telle qu’un particulier la vit sur son téléphone.</p>
+    <ol><li>Touchez une notification de l’écran verrouillé : chacune vient d’une automatisation n8n.</li><li>Elle ouvre directement le bon écran : devis, garantie, effacement.</li><li>Essayez le scanner de facture et l’assistant IA.</li></ol>
+    <p><a href="https://claude.ai/artifact/XUB95Xz1asoN3A5yJ6TmdZ">Version ordinateur et coulisses n8n</a></p>
+    <p class="note">Démo du projet EtNa. Foyer, appareils, réparateurs et prix fictifs.</p>
+  </div>
+  <div class="phone"><div class="scr" id="scr"></div></div>
+</div>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('fr-FR');
+const today=()=>new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const frDate=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${d} ${MOIS[m-1]} ${y}`};
+const I={laptop:'<path d="M4 5h16v11H4z"/><path d="M2 19.5h20"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18h2"/>',tablet:'<rect x="4.5" y="2.5" width="15" height="19" rx="2.2"/><path d="M11 18h2"/>',console:'<path d="M7 8h10a5 5 0 0 1 5 5 3 3 0 0 1-5.4 1.8L15.5 13h-7l-1.1 1.8A3 3 0 0 1 2 13a5 5 0 0 1 5-5z"/><path d="M7.5 10v3M6 11.5h3"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',back:'<path d="M15 5l-7 7 7 7"/>',shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>',wrench:'<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/>',gift:'<rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M12 9v12M3 13h18M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',send:'<path d="M4 12l16-8-6 16-2.5-6.5z"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>'};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="6" width="22" height="15" rx="2.5" fill="none" stroke="#0e4d35" stroke-width="2.6"/><path d="M8 25h10" stroke="#0e4d35" stroke-width="2.6" stroke-linecap="round"/><path d="M17 3.5c6 0 10 3 11 9.5-6 1-10-2.5-11-9.5z" fill="#4caf50"/></svg>`;
+const TI={'Ordinateur portable':'laptop','Smartphone':'phone','Tablette':'tablet','Console de jeux':'console'};
+const BONUS={'Ordinateur portable':[50,150],'Smartphone':[25,0],'Tablette':[25,0],'Console de jeux':[20,0]};
+const PRIX={'Ordinateur portable':[160,450,800],'Smartphone':[110,280,600],'Tablette':[90,220,400],'Console de jeux':[80,250,450]};
+const STEPS={'Ordinateur portable':['Sauvegarder vos photos et documents','Vous déconnecter de vos comptes et navigateurs','Réinitialiser en nettoyant entièrement le disque','Vérifier qu’aucun compte ni fichier ne reste'],'Smartphone':['Sauvegarder photos, contacts et conversations','Désactiver la localisation et vous déconnecter du compte','Réinitialiser aux paramètres d’usine','Retirer la carte SIM et la carte mémoire'],'Tablette':['Sauvegarder vos fichiers','Vous déconnecter et désactiver la localisation','Réinitialiser aux paramètres d’usine','Vérifier que l’écran d’accueil est vierge'],'Console de jeux':['Sauvegarder vos parties en ligne','Désactiver la console principale du compte','Réinitialiser la console','Vérifier qu’aucun profil ne reste']};
+const INIT=()=>({scr:'lock',pick:null,gain:0,read:{},notifOn:{rappels:true,devis:true,conseils:false},chats:{},devices:[
+ {id:'MV-01',name:'Ordinateur portable de la maison',type:'Ordinateur portable',year:2020,bought:'12 mars 2020',until:'12 mars 2022',status:'actif',issue:'Batterie : 40 minutes d’autonomie',hist:[['mars 2020','Achat neuf en magasin, 749 €'],['1er déc. 2026','Panne déclarée, demandes de devis envoyées']]},
+ {id:'MV-02',name:'Smartphone de Léa',type:'Smartphone',year:2025,bought:'2 septembre 2025',until:'2 septembre 2027',status:'actif',issue:'Ne se charge plus',hist:[['sept. 2025','Achat neuf, 429 €']]},
+ {id:'MV-03',name:'Tablette des enfants',type:'Tablette',year:2019,bought:'24 décembre 2019',until:'24 décembre 2021',status:'actif',issue:'',hist:[['déc. 2019','Cadeau, achat neuf']]},
+ {id:'MV-04',name:'Ancien smartphone du tiroir',type:'Smartphone',year:2018,bought:'2018',until:'2020',status:'dormant',issue:'Plus utilisé',hist:[['2018','Achat neuf'],['2023','Rangé dans un tiroir, photos encore présentes']]}]});
+let S=INIT();
+try{const s=localStorage.getItem('numeviaMob');if(s)S=Object.assign(INIT(),JSON.parse(s))}catch(e){}
+S.busy=false;S.scanning=false;S.toast='';
+const save=()=>{try{localStorage.setItem('numeviaMob',JSON.stringify(S))}catch(e){}};
+const dev=id=>S.devices.find(d=>d.id===(id||S.pick));
+const garantie=d=>+String(d.until).slice(-4)>=2027;
+const pill=d=>d.status==='sorti'?'<span class="pill x">Donné ou vendu</span>':d.status==='dormant'?'<span class="pill w">Données dedans</span>':d.issue?'<span class="pill w">En panne</span>':garantie(d)?'<span class="pill">Sous garantie</span>':'<span class="pill">En service</span>';
+const score=()=>{let r=0,o=0;S.devices.forEach(d=>{r+=d.hist.filter(h=>/^Réparé/.test(h[1])).length;if(d.status==='sorti')o++});return Math.min(100,52+r*12+o*14)};
+const QUOTES=[{n:'Atelier Répar’Tout',km:'0,8 km',delay:'Sous 48 h',p:139,what:'Batterie d’origine, garantie 6 mois'},{n:'Ordi Seconde Vie',km:'1,5 km',delay:'Sous 24 h',p:159,what:'Batterie compatible, garantie 1 an'}];
+function qr(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const n=21,c=5.5;let r='';const fin=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}" fill="#12201a"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}" fill="#12201a"/>`;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;h=(h*1103515245+12345)>>>0;if(h>>>16&1)r+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}" fill="#12201a"/>`}
+ return `<svg class="qr" viewBox="0 0 ${n*c} ${n*c}" role="img" aria-label="QR code de démonstration">${r}${fin(0,0)}${fin(14,0)}${fin(0,14)}</svg>`}
+
+const NOTIFS=[
+ {k:'devis',t:'il y a 5 min',h:'2 devis reçus',x:'Ordinateur portable de la maison : 2 réparateurs QualiRépar ont répondu. Bonus de 50 € déjà déduit.',go:['devis','MV-01']},
+ {k:'garantie',t:'8:00',h:'Encore sous garantie',x:'Le smartphone de Léa ne se charge plus : c’est au vendeur de le réparer, jusqu’au 2 septembre 2027. Lettre prête.',go:['droits','MV-02']},
+ {k:'tiroir',t:'hier',h:'Vos photos sont encore dedans',x:'Ancien smartphone du tiroir : effacez-le en 4 gestes avant de le donner ou de le vendre.',go:['sortie','MV-04']}];
+const statusbar=dark=>`<div class="sb" style="color:${dark?'#fff':'var(--ink)'}"><span>9:41</span><span class="isl" aria-hidden="true"></span><span class="row" style="gap:6px" aria-hidden="true"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="1.8" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg></span></div>`;
+
+function lock(){const now=new Date();const N=NOTIFS.filter(n=>!S.read[n.k]&&!(n.k==='tiroir'&&dev('MV-04').status==='sorti'));
+ return `${statusbar(true)}<div class="body"><div class="clock"><small>${now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</small><b>9:41</b></div>
+ ${N.map(n=>`<button type="button" class="notif" data-notif="${n.k}"><span class="ap">${logo(24)}</span><span class="tx"><span class="hd"><span>NUMEVIA</span><span>${n.t}</span></span><b>${n.h}</b>${n.x}</span></button>`).join('')||'<p style="text-align:center;opacity:.85">Aucune nouvelle notification</p>'}
+ <button type="button" class="unlock" data-go="home">Ouvrir Numevia</button></div>`}
+
+function home(){const sc=score(),C=2*Math.PI*20;
+ const todo=[];S.devices.forEach(d=>{if(d.id==='MV-01'&&d.issue)todo.push(['','wrench','<b>2 devis reçus</b> pour '+esc(d.name.toLowerCase()),'devis',d.id]);else if(d.status==='actif'&&d.issue&&garantie(d))todo.push(['','shield','<b>Faites jouer la garantie</b> : '+esc(d.name),'droits',d.id]);if(d.status==='dormant')todo.push(['w','warn','<b>Données encore présentes</b> dans '+esc(d.name.toLowerCase()),'sortie',d.id])});
+ return `${statusbar()}<div class="body"><div class="row" style="justify-content:space-between;margin-top:4px"><div><p class="sub" style="margin:0">Foyer Martin</p><h2>Mes appareils</h2></div><button type="button" class="ico" data-tab="compte" aria-label="Mon compte" style="border-radius:50%;cursor:pointer">${ic('user',20)}</button></div>
+ <div class="card score" style="margin-top:10px"><svg width="54" height="54" viewBox="0 0 54 54" role="img" aria-label="Score ${sc} sur 100"><circle cx="27" cy="27" r="20" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="27" cy="27" r="20" fill="none" stroke="var(--g)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*sc/100} ${C}" transform="rotate(-90 27 27)"/></svg><div style="flex:1"><b>${sc}</b><span class="sub"> / 100</span><p class="sub" style="margin:2px 0 0">Score numérique responsable</p></div><div style="text-align:right"><b style="font-size:20px">${fmt(S.gain)} €</b><p class="sub" style="margin:0">économisés</p></div></div>
+ ${todo.length?`<h3>À faire</h3>${todo.map(([c,i,t,sc2,id])=>`<button type="button" class="todo ${c}" data-open="${sc2}" data-id="${id}"><span class="bi">${ic(i,18)}</span><span>${t}</span></button>`).join('')}`:''}
+ <h3>Cartes grises</h3>${S.devices.map(d=>`<button type="button" class="dev paper" data-open="card" data-id="${d.id}"><span class="ico">${ic(TI[d.type],22)}</span><span style="flex:1"><b>${esc(d.name)}</b><small>${esc(d.type)}, ${esc(d.year)}</small></span>${pill(d)}</button>`).join('')}
+ <button type="button" class="btn ghost" data-tab="scan" style="margin-top:6px">${ic('scan',20)} Ajouter avec la facture</button>
+ <p class="note">Offert par la Métropole Rives-de-Loire. Démo, données fictives.</p></div>`}
+
+function nav(t,to){return `<div class="nav"><button type="button" data-go="${to||'home'}">${ic('back',22)} ${t||'Appareils'}</button></div>`}
+function card(){const d=dev();const F=[['A','Identifiant',d.id],['B','Mise en service',d.bought],['D.1','Catégorie',d.type],['E','Garantie',(garantie(d)?'Jusqu’au ':'Fin le ')+d.until],['F','État',d.status==='sorti'?'Sorti du foyer':d.issue||'Bon état'],['G','Réparations',String(d.hist.filter(h=>/^Réparé/.test(h[1])).length)]];
+ return `${statusbar()}<div class="body">${nav()}<div class="cg paper"><div class="top"><div><span>Carte grise Numevia</span><strong>${esc(d.name)}</strong><div style="margin-top:6px">${pill(d)}</div></div>${qr(d.id)}</div>
+ <div class="fields">${F.map(([c,k,x])=>`<div class="f"><span class="k"><i>${c}</i>${k}</span><b>${esc(x)}</b></div>`).join('')}</div></div>
+ ${d.status==='sorti'?'':`<div class="acts"><button type="button" data-open="droits" data-id="${d.id}">${ic('shield',22)}Mes droits</button><button type="button" data-open="${d.id==='MV-01'&&d.issue?'devis':'panne'}" data-id="${d.id}">${ic('wrench',22)}En panne</button><button type="button" data-open="sortie" data-id="${d.id}">${ic('gift',22)}M’en séparer</button></div>`}
+ <h3>Historique</h3><div class="card">${d.hist.slice().reverse().map(([t,x],i)=>`<p style="font-size:14.5px;margin:${i?'10px':'0'} 0 0"><span class="sub">${esc(t)}</span><br>${esc(x)}</p>`).join('')}</div>
+ ${d.status!=='sorti'?`<button type="button" class="btn ghost" data-ask="${d.id}" style="margin-top:12px">${ic('spark',20)} Demander à l’assistant</button>`:''}</div>`}
+
+function lettre(d){return `Madame, Monsieur,\n\nJ’ai acheté le ${d.bought} un ${d.type.toLowerCase()} dans votre magasin. Il présente le défaut suivant : ${(d.issue||'à décrire').toLowerCase()}.\n\nConformément aux articles L. 217-3 et suivants du code de la consommation, je vous demande sa mise en conformité, par réparation ou remplacement, sans frais pour moi.\n\nVous trouverez ci-joint la facture d’achat. Merci de me répondre sous quinze jours.\n\nCordialement,\nNom, adresse, date`}
+function droits(){const d=dev(),g=garantie(d),[b,seuil]=BONUS[d.type];
+ return `${statusbar()}<div class="body">${nav('Carte grise','card')}<h2>Vos droits</h2><p class="sub">${esc(d.name)}</p>
+ <div class="stack" style="margin-top:12px"><div class="${g?'ok':'card'}"><b>Garantie légale de conformité</b><br>${g?`Active jusqu’au ${esc(d.until)}. Le vendeur doit réparer ou remplacer sans frais (art. L. 217-3 et suivants du code de la consommation).`:`Terminée depuis le ${esc(d.until)}.`}</div>
+ ${g?`<button type="button" class="btn" data-act="letter">${S.letter?'Lettre prête':'Préparer la lettre au vendeur'}</button>${S.letter?`<pre>${esc(lettre(d))}</pre><button type="button" class="btn ghost" data-act="copyLetter">Copier la lettre</button>`:''}`:''}
+ <div class="card"><b>Bonus réparation</b><br>${g?'Il prendra le relais après la garantie.':`${b} € déduits chez un réparateur QualiRépar${seuil?`, facture d’au moins ${seuil} €`:''}.`}</div>
+ <div class="card"><b>Pièces détachées</b><br>Le vendeur doit indiquer leur durée de disponibilité (art. L. 111-4 du code de la consommation).</div></div>
+ <p class="note">Information juridique générale, pas une consultation personnalisée.</p></div>`}
+
+function devis(){const d=dev(),[b]=BONUS[d.type],[,p1,p2]=PRIX[d.type];
+ if(S.booked===d.id)return `${statusbar()}<div class="body">${nav('Carte grise','card')}<div style="text-align:center;margin:30px 0 16px"><span class="ico" style="margin:0 auto;width:64px;height:64px;border-radius:50%;background:var(--g);color:var(--on)">${ic('check',30)}</span><h2 style="margin-top:14px">Rendez-vous demandé</h2><p class="sub">${esc(S.bookedName)} vous confirme le créneau par SMS.</p></div>
+  <div class="ok">Vous payez <b>${fmt(S.bookedPrice)} €</b> au lieu de ${fmt(S.bookedPrice+b)} € : le bonus réparation est déduit sur place, sans démarche.</div>
+  <div class="card" style="margin-top:10px;font-size:14.5px">Le réparateur reçoit votre nom et votre téléphone seulement maintenant, parce que vous l’avez choisi.</div>
+  <button type="button" class="btn" data-act="repaired" style="margin-top:14px">Simuler : réparation terminée</button></div>`;
+ return `${statusbar()}<div class="body">${nav('Carte grise','card')}<h2>2 devis reçus</h2><p class="sub">${esc(d.name)} · ${esc(d.issue)}</p>
+ <div class="ok" style="margin:12px 0">Hors garantie depuis le ${esc(d.until)}. Le <b>bonus réparation de ${b} €</b> est déjà déduit des prix.</div>
+ ${QUOTES.map((q,i)=>`<div class="quote ${i===0?'best':''}"><div class="row" style="justify-content:space-between"><b>${q.n}</b>${i===0?'<span class="pill">Le moins cher</span>':''}</div><p class="sub" style="margin:2px 0 0">${q.km} · ${q.delay} · ${q.what}</p>
+ <div class="pr"><span><b>${fmt(q.p-b)} €</b> <s>${q.p} €</s></span><button type="button" class="btn ${i?'ghost':''}" style="width:auto;min-height:44px" data-book="${i}">Choisir</button></div></div>`).join('')}
+ <h3>Et si vous rachetiez ?</h3><div class="cmp"><div><span class="sub">Réparer</span><b>${fmt(QUOTES[0].p-b)} €</b>10 kg CO₂e</div><div><span class="sub">Reconditionné</span><b>${p1} €</b>30 kg CO₂e</div><div><span class="sub">Neuf</span><b>${p2} €</b>156 kg CO₂e</div></div>
+ <p class="note">Devis collectés automatiquement par Numevia. Réparateurs fictifs, aucune commission : le classement ne dépend que du prix, de la distance et des avis.</p></div>`}
+function panne(){const d=dev(),g=garantie(d);
+ return `${statusbar()}<div class="body">${nav('Carte grise','card')}<h2>Il est en panne</h2><p class="sub">${esc(d.name)}</p>
+ <div class="stack" style="margin-top:12px">${g?`<div class="ok">Il est encore sous garantie jusqu’au ${esc(d.until)}. Si c’est un défaut, le vendeur répare sans frais.</div><button type="button" class="btn" data-open="droits" data-id="${d.id}">Faire jouer la garantie</button>`:`<div class="card">Décrivez la panne : Numevia demande des devis à 2 réparateurs QualiRépar proches, bonus réparation déduit.</div><button type="button" class="btn" data-act="askquotes">Demander des devis</button>`}
+ <button type="button" class="btn ghost" data-ask="${d.id}">${ic('spark',20)} Diagnostic avec l’assistant</button></div></div>`}
+
+function sortie(){const d=dev();
+ if(d.status==='sorti'&&S.cert&&S.cert.id===d.id)return `${statusbar()}<div class="body">${nav()}<div class="cg paper" style="margin-top:6px"><div class="top"><div><span>Attestation d’effacement</span><strong>N° ${esc(S.cert.num)}</strong></div>${qr(S.cert.num)}</div><p style="font-size:14.5px;margin:0"><b>${esc(d.name)}</b><br>Données effacées le ${esc(S.cert.stamp)}.<br>${esc(S.cert.way)}.</p></div>
+ ${S.cert.tr?`<div class="ok" style="margin-top:12px">Code à donner à l’acheteur : <b>${esc(S.cert.tr)}</b>. Il récupère l’historique de l’appareil, jamais vos données.</div>`:/vendre/.test(S.cert.way)?`<button type="button" class="btn" data-act="transfer" style="margin-top:12px">Transmettre la carte grise à l’acheteur</button>`:''}</div>`;
+ return `${statusbar()}<div class="body">${nav('Carte grise','card')}<h2>Vous en séparer</h2><p class="sub">Quatre gestes pour que vos photos et vos comptes ne partent pas avec lui.</p>
+ <div class="card steps" style="margin-top:12px">${STEPS[d.type].map(t=>`<label><input type="checkbox" class="st"> ${esc(t)}</label>`).join('')}</div>
+ <label class="fl" style="margin-top:12px">Ce que vous en faites<select id="way"><option>Le vendre en ligne</option><option>Le donner à une association de réemploi</option><option>Le déposer pour recyclage (reprise gratuite)</option></select></label>
+ <button type="button" class="btn" id="certBtn" data-act="cert" disabled>Obtenir mon attestation</button><p class="note">Gratuit. Le bouton s’active quand les 4 gestes sont cochés.</p></div>`}
+
+function scan(){const k=S.scan;
+ if(k)return `${statusbar()}<div class="body"><h2>Vérifiez</h2><p class="sub">${S.scanSim?'Facture d’exemple lue (simulation).':'Champs lus par l’IA (Claude). Une lecture automatique peut se tromper.'}</p>
+ <form id="addF" style="margin-top:12px"><label class="fl">Appareil<input id="aName" class="lu" required value="${esc(k.name||'')}"></label><label class="fl">Type<select id="aType" class="lu">${Object.keys(TI).map(t=>`<option ${k.type===t?'selected':''}>${t}</option>`).join('')}</select></label>
+ <div class="row"><label class="fl" style="flex:1">Date d’achat<input id="aDate" type="date" class="lu" required value="${esc(k.date||'')}"></label><label class="fl" style="flex:1">Prix TTC<input id="aPrice" type="number" class="lu" value="${esc(k.price??'')}"></label></div>
+ <label class="fl">Vendeur<input id="aShop" class="lu" value="${esc(k.shop||'')}"></label>
+ <button type="submit" class="btn">Créer la carte grise</button><button type="button" class="btn ghost" data-act="rescan" style="margin-top:8px">Recommencer</button></form>
+ <p class="note">La photo n’est pas conservée. Le nom et l’adresse figurant sur la facture ne sont pas lus.</p></div>`;
+ return `${statusbar()}<div class="body"><h2>Scanner une facture</h2><p class="sub">Numevia crée la carte grise de l’appareil à partir de la facture.</p>
+ <div class="vf ${S.scanning?'go':''}" aria-hidden="true"><div class="doc">${'<i></i>'.repeat(9)}</div><span class="cn" style="top:14px;left:14px;border-right:0;border-bottom:0;border-radius:10px 0 0 0"></span><span class="cn" style="top:14px;right:14px;border-left:0;border-bottom:0;border-radius:0 10px 0 0"></span><span class="cn" style="bottom:14px;left:14px;border-right:0;border-top:0;border-radius:0 0 0 10px"></span><span class="cn" style="bottom:14px;right:14px;border-left:0;border-top:0;border-radius:0 0 10px 0"></span><span class="scanl"></span></div>
+ ${S.scanMsg?`<div class="alert" style="margin-bottom:10px">${esc(S.scanMsg)}</div>`:''}
+ ${VIS==='on'?`<span class="btn file">${S.scanning?'Lecture en cours…':ic('scan',20)+' Prendre la facture en photo'}<input type="file" id="aFile" accept="image/*" capture="environment" ${S.scanning?'disabled':''} aria-label="Photo de la facture"></span>`:''}
+ <button type="button" class="btn ghost" data-act="sample" style="margin-top:8px" ${S.scanning?'disabled':''}>Essayer avec une facture d’exemple</button>
+ ${VIS==='off'?'<p class="note">La lecture par IA d’une vraie photo fonctionne quand la démo est ouverte depuis claude.ai, connecté.</p>':''}</div>`}
+
+const SYS=`Tu es l’assistant de Numevia, une application qui tient la « carte grise » des appareils électroniques d’un foyer en France. L’utilisateur écrit depuis son téléphone : réponds en français, en 90 mots au plus, phrases courtes, sans titres.
+Tu aides à diagnostiquer une panne (causes probables, gestes sans risque), à savoir si la garantie légale de conformité s’applique (articles L. 217-3 et suivants du code de la consommation ; un dommage accidentel n’est pas couvert), si le bonus réparation s’applique (appareil hors garantie, réparateur QualiRépar), et à choisir entre réparer, reconditionné ou neuf. Cite l’article quand tu donnes une règle de droit. Information générale, pas de consultation juridique.
+Sécurité : batterie gonflée, odeur de brûlé, chaleur anormale ou appareil tombé dans l’eau, dis d’arrêter de l’utiliser et de ne pas le charger.
+N’invente ni nom de réparateur ni prix. Si un écran de l’application aide la personne, appelle une fois l’outil suggerer_action.`;
+const ACTS={garantie:['droits','Ouvrir mes droits'],reparer:['panne','Voir les options de réparation'],separer:['sortie','Effacer et m’en séparer']};
+const CHIPS=['La batterie a gonflé, que faire ?','C’est couvert par la garantie ?','Ça vaut le coup de réparer ?'];
+let AI=null,AIS='wait',VIS='wait';
+const fmtAI=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function ctx(d){const [b,seuil]=BONUS[d.type],[p0,p1,p2]=PRIX[d.type];return `Carte grise (aucune donnée sur le détenteur) : ${d.type}, mis en service le ${d.bought}, garantie légale ${garantie(d)?'active jusqu’au':'terminée le'} ${d.until}, problème déclaré : ${d.issue||'aucun'}, statut : ${d.status}. Historique : ${d.hist.map(h=>h[0]+', '+h[1]).join(' ; ')}. Bonus réparation : ${b} €${seuil?` (facture d’au moins ${seuil} €)`:''}. Prix moyens : réparation ${p0} €, reconditionné ${p1} €, neuf ${p2} €.`}
+function chat(){const pool=S.devices.filter(d=>d.status!=='sorti');if(!pool.find(d=>d.id===S.aiDev))S.aiDev=pool[0].id;const d=dev(S.aiDev),L=S.chats[d.id]||[];
+ return `${statusbar()}<div class="body" id="chatBody"><h2>Assistant</h2><div class="ok" style="margin:8px 0 10px;font-size:13px"><b>Vous parlez à une IA</b> (Claude, d’Anthropic), pas à une personne. Ses réponses peuvent contenir des erreurs (règlement (UE) 2024/1689, art. 50).</div>
+ <div class="chips" role="group" aria-label="Appareil concerné" style="margin-bottom:12px">${pool.map(x=>`<button type="button" data-aidev="${x.id}" aria-pressed="${x.id===d.id}">${esc(x.name)}</button>`).join('')}</div>
+ <div class="chat">${L.length?L.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):'<span class="ia">Réponse générée par IA</span>'+fmtAI(m.content)}${m.act&&ACTS[m.act]?`<button type="button" class="btn" data-aiact="${m.act}">${ACTS[m.act][1]}</button>`:''}</div>`).join(''):`<div class="msg a"><span class="ia">Assistant Numevia</span>Que se passe-t-il avec « ${esc(d.name)} » ?</div>`}${S.busy?'<div class="msg a" id="live">…</div>':''}</div>
+ ${!L.length&&AIS==='on'?`<div class="chips" style="margin-top:12px">${CHIPS.map(q=>`<button type="button" data-chip="${esc(q)}">${esc(q)}</button>`).join('')}</div>`:''}
+ ${AIS==='off'?'<div class="alert" style="margin-top:12px">L’assistant fonctionne quand la démo est ouverte depuis claude.ai, connecté.</div>':''}</div>
+ <form class="compose" id="aiF"><label style="flex:1"><span class="sr" hidden>Message</span><textarea id="aiQ" rows="1" placeholder="Décrivez la panne…" aria-label="Message" ${S.busy||AIS!=='on'?'disabled':''}></textarea></label><button type="submit" aria-label="Envoyer" ${S.busy||AIS!=='on'?'disabled':''}>${ic('send',20)}</button></form>`}
+
+function compte(){const n=S.notifOn;
+ return `${statusbar()}<div class="body"><h2>Mon compte</h2><p class="sub">Foyer Martin · offert par la Métropole Rives-de-Loire</p>
+ <h3>Notifications</h3><div class="card">${[['rappels','Rappels de garantie'],['devis','Devis et réparations'],['conseils','Conseils et actualités']].map(([k,t])=>`<label class="tg"><span>${t}${k==='conseils'?'<br><span class="sub">Désactivé par défaut : vous choisissez.</span>':''}</span><input type="checkbox" class="sw" data-notif-on="${k}" ${n[k]?'checked':''}></label>`).join('')}</div>
+ <h3>Vos données</h3><div class="card" style="font-size:14.5px"><p><b>Gardé :</b> modèle, date d’achat, garantie, réparations, attestations.</p><p><b>Jamais gardé :</b> le contenu de vos appareils.</p><p style="margin:0"><b>Hébergement :</b> en France (hypothèse du projet).</p></div>
+ <div class="stack" style="margin-top:10px"><button type="button" class="btn ghost" data-act="export">Voir et copier mes données</button>${S.exp?`<pre>${esc(S.exp)}</pre>`:''}<button type="button" class="btn ghost" data-act="erase" style="color:var(--warn)">${S.eraseAsk?'Confirmer : tout effacer':'Supprimer mon compte'}</button></div>
+ <p class="note">RGPD : protection dès la conception (art. 25), effacement (art. 17), portabilité (art. 20). Les rappels sont des messages de service, les conseils n’arrivent qu’avec votre accord.</p>
+ <button type="button" class="btn ghost" data-go="lock" style="margin-top:6px">Revenir à l’écran verrouillé</button></div>`}
+
+const TABS=[['home','home','Accueil'],['scan','scan','Scanner'],['chat','spark','Assistant'],['compte','user','Compte']];
+const TABOF={home:'home',card:'home',droits:'home',devis:'home',panne:'home',sortie:'home',scan:'scan',chat:'chat',compte:'compte'};
+const V={lock,home,card,droits,devis,panne,sortie,scan,chat,compte};
+const scr=document.getElementById('scr');let lastScr='';
+function render(){const v=V[S.scr]?S.scr:'home';if(v!=='lock'&&v!=='home'&&v!=='scan'&&v!=='chat'&&v!=='compte'&&!dev())S.scr='home';
+ scr.className='scr'+(S.scr==='lock'?' lock':'');
+ const keep=document.querySelector('.body'),top=keep&&lastScr===S.scr?keep.scrollTop:0;
+ scr.innerHTML=V[S.scr]()+(S.scr==='lock'?'':`<nav class="tabbar" aria-label="Onglets">${TABS.map(([k,i,t])=>`<button type="button" data-tab="${k}" ${TABOF[S.scr]===k?'aria-current="page"':''}>${ic(i,24)}${t}</button>`).join('')}</nav>`)+(S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:'');
+ const b=document.querySelector('.body');if(b)b.scrollTop=S.scr==='chat'?b.scrollHeight:top;lastScr=S.scr}
+let tt;const toast=t=>{S.toast=t;render();clearTimeout(tt);tt=setTimeout(()=>{S.toast='';render()},2600)};
+const open=(v,id)=>{if(id)S.pick=id;S.scr=v;S.letter=false;save();render()};
+const copy=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Copié.'),()=>toast('Copie refusée.'))}catch(e){toast('Copie refusée.')}};
+
+async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.85))}catch(e){return f}}
+async function scanInvoice(f){if(!AI)return;S.scanning=true;S.scanMsg='';render();
+ try{const r=await AI(`Photo d’une facture d’appareil électronique. Extrais uniquement les informations sur l’appareil, jamais le nom, l’adresse, le téléphone ou l’e-mail de l’acheteur. Réponds par un seul objet JSON sans texte autour : "name" (marque et modèle, 40 caractères au plus), "type" (exactement "Ordinateur portable", "Smartphone", "Tablette" ou "Console de jeux"), "date" (AAAA-MM-JJ), "price" (nombre TTC), "shop" (vendeur). null si illisible. Si ce n’est pas une facture d’appareil électronique : {"erreur":"pas une facture"}.`,{images:[await shrink(f)],cache:false});
+  const m=(r.text||'').match(/\{[\s\S]*\}/),j=m?JSON.parse(m[0]):null;
+  if(!j||j.erreur)S.scanMsg='Ce n’est pas une facture lisible. Réessayez avec une photo plus nette.';
+  else{const o={};if(typeof j.name==='string')o.name=j.name.slice(0,60);if(TI[j.type])o.type=j.type;if(/^\d{4}-\d{2}-\d{2}$/.test(j.date||''))o.date=j.date;if(typeof j.price==='number')o.price=j.price;if(typeof j.shop==='string')o.shop=j.shop.slice(0,60);S.scan=o;S.scanSim=false}}
+ catch(e){S.scanMsg=e&&e.code==='rate_limited'?'Trop de demandes, réessayez dans une minute.':'Lecture impossible, réessayez.'}
+ S.scanning=false;render()}
+async function ask(q){const d=dev(S.aiDev);if(!AI||S.busy||!d)return;const L=S.chats[d.id]=S.chats[d.id]||[];L.push({role:'user',content:q});S.busy=true;render();
+ const msgs=L.map((m,i)=>({role:m.role,content:i===0?SYS+'\n\n'+ctx(d)+'\n\nMessage : '+m.content:m.content}));let act=null;
+ const tools=[{name:'suggerer_action',description:'Affiche sous ta réponse un bouton vers l’écran utile : garantie (droits et lettre au vendeur), reparer (options de réparation et devis), separer (effacement des données avant don ou vente).',inputSchema:{type:'object',properties:{action:{type:'string',enum:['garantie','reparer','separer']}},required:['action']},execute:i=>{if(ACTS[i&&i.action])act=i.action;return 'Bouton affiché.'}}];
+ try{const r=await AI(msgs,{tools,cache:false,onText:({text})=>{const el=document.getElementById('live');if(el){el.textContent=text;const b=document.querySelector('.body');if(b)b.scrollTop=b.scrollHeight}}});L.push({role:'assistant',content:(r.text||'').trim()||'Pas de réponse.',act})}
+ catch(e){L.push({role:'assistant',content:e&&e.code==='rate_limited'?'Trop de demandes, réessayez dans une minute.':e&&e.code==='not_granted'?'L’assistant n’a pas été autorisé.':'Réponse impossible pour le moment.'})}
+ S.busy=false;save();render()}
+
+scr.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]');if(!t)return;const ds=t.dataset;
+ if(ds.notif){const n=NOTIFS.find(x=>x.k===ds.notif);S.read[n.k]=true;open(n.go[0],n.go[1]);return}
+ if(ds.go){S.scr=ds.go;S.eraseAsk=false;save();render();return}
+ if(ds.tab){S.scr=ds.tab;S.eraseAsk=false;S.exp='';save();render();return}
+ if(ds.open){open(ds.open,ds.id);return}
+ if(ds.ask){S.aiDev=ds.ask;open('chat');return}
+ if(ds.aidev){S.aiDev=ds.aidev;save();render();return}
+ if(ds.chip){ask(ds.chip);return}
+ if(ds.aiact){open(ACTS[ds.aiact][0],S.aiDev);return}
+ if(ds.book!=null){const q=QUOTES[+ds.book],d=dev(),[b]=BONUS[d.type];S.booked=d.id;S.bookedName=q.n;S.bookedPrice=q.p-b;d.hist.push([today(),`Rendez-vous chez ${q.n}, ${fmt(q.p-b)} € après bonus réparation`]);save();render();return}
+ const a=ds.act;if(!a)return;const d=dev();
+ if(a==='letter'){S.letter=true;render();return}
+ if(a==='copyLetter'){copy(lettre(d));return}
+ if(a==='repaired'){const [b]=BONUS[d.type];S.gain+=PRIX[d.type][2]-S.bookedPrice;d.hist.push([today(),`Réparé : batterie remplacée, ${fmt(S.bookedPrice)} € dont ${b} € de bonus déduits`]);d.issue='';S.booked=null;S.scr='card';save();toast('Carte grise mise à jour.');return}
+ if(a==='askquotes'){d.hist.push([today(),'Panne déclarée, demandes de devis envoyées à 2 réparateurs']);save();toast('Demandes envoyées. Vous serez notifié des réponses.');return}
+ if(a==='cert'){const now=new Date(),way=document.getElementById('way').value;S.cert={id:d.id,num:'AT-'+now.getFullYear()+'-'+String(Math.floor(now.getTime()/1000)%100000).padStart(5,'0'),stamp:now.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}),way};d.status='sorti';d.hist.push([today(),`Données effacées, ${way.toLowerCase()} (attestation ${S.cert.num})`]);save();render();return}
+ if(a==='transfer'){S.cert.tr='TR-'+Math.random().toString(36).slice(2,8).toUpperCase();d.hist.push([today(),'Carte grise transmise au nouveau propriétaire']);save();render();return}
+ if(a==='sample'){S.scanning=true;S.scanMsg='';render();setTimeout(()=>{S.scanning=false;S.scan={name:'Console portable Nova S',type:'Console de jeux',date:'2026-11-28',price:349,shop:'Magasin Électro Centre (fictif)'};S.scanSim=true;render()},1600);return}
+ if(a==='rescan'){S.scan=null;S.scanMsg='';render();return}
+ if(a==='export'){S.exp=JSON.stringify(S.devices.map(({id,name,type,bought,until,status,hist})=>({id,name,type,bought,until,status,hist})),null,2);render();copy(S.exp);return}
+ if(a==='erase'){if(S.eraseAsk){S=INIT();S.busy=false;S.toast='';save();render();return}S.eraseAsk=true;render();return}
+});
+scr.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='aFile'){const f=t.files&&t.files[0];if(f)scanInvoice(f);return}
+ if(t.classList.contains('st')){const b=document.getElementById('certBtn');if(b)b.disabled=![...document.querySelectorAll('.st')].every(c=>c.checked);return}
+ if(t.dataset.notifOn){S.notifOn[t.dataset.notifOn]=t.checked;save();toast(t.checked?'Notifications activées.':'Notifications désactivées.')}});
+scr.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='aiF'){const q=document.getElementById('aiQ').value.trim();if(q)ask(q);return}
+ if(e.target.id==='addF'){const n=document.getElementById('aName').value.trim(),iso=document.getElementById('aDate').value;if(!n||!iso)return;const y=+iso.slice(0,4),[,mm,dd]=iso.split('-'),pr=document.getElementById('aPrice').value,sh=document.getElementById('aShop').value.trim();
+  const id='MV-'+String(S.devices.length+1).padStart(2,'0');S.devices.push({id,name:n,type:document.getElementById('aType').value,year:y,bought:frDate(iso),until:frDate(`${y+2}-${mm}-${dd}`),status:'actif',issue:'',hist:[[MOIS[+mm-1].slice(0,4)+'. '+y,`Achat${sh?' chez '+sh:''}${pr?', '+fmt(+pr)+' €':''} (lu sur la facture, vérifié)`]]});
+  S.scan=null;open('card',id);toast('Carte grise créée. Garantie suivie jusqu’au '+frDate(`${y+2}-${mm}-${dd}`)+'.')}});
+scr.addEventListener('keydown',e=>{if(e.target.id==='aiQ'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();const q=e.target.value.trim();if(q)ask(q)}});
+render();
+(async()=>{try{AI=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){AI=null}AIS=AI?'on':'off';try{VIS=AI&&(await AI.limits()).images?'on':'off'}catch(e){VIS='off'}render()})();
+}
+</script>
+</body>
+</html>

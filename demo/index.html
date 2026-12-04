@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numevia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product: the app a household trusts with its devices, calm and precise
+   IDEA the French carte grise: every device gets a registration card with numbered fields
+   PICTURE the carte grise of the selected device on guilloché paper, fields A to H, QR code
+   COLOUR sage ground, white panels, deep Numevia green, orange only for what needs action
+   TYPE Inter Tight 700 + Inter
+   LAYOUT laptop: sidebar + content (carnet left, rappels right); phone: top bar, scrolling nav, one column */
+:root{color-scheme:light dark;--bg:light-dark(#eef2ea,#0c1310);--panel:light-dark(#ffffff,#141d18);--ink:light-dark(#12201a,#e7eee9);--mute:light-dark(#53645c,#9db0a6);--line:light-dark(#dbe3da,#27342d);--g:light-dark(#0e4d35,#6fd3a1);--gs:light-dark(#e1eee5,#173126);--paper:light-dark(#e7eee0,#18241d);--warn:light-dark(#a9430a,#ffab73);--warnbg:light-dark(#fcede2,#3a2414);--on:light-dark(#ffffff,#0c1310)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--g)}
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100%}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;font:700 21px/1 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em;color:var(--ink);text-decoration:none;padding:0 8px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;align-items:center;gap:10px;padding:0 10px;min-height:42px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+nav a:hover{background:var(--bg)}
+nav a[aria-current=page]{background:var(--gs);color:var(--g);font-weight:600}
+nav .sec{font-size:13px;color:var(--mute);padding:14px 10px 4px}
+.who{margin-top:auto;border-top:1px solid var(--line);padding:14px 8px 0;font-size:13px;color:var(--mute)}
+.who b{display:block;color:var(--ink);font-size:14px}
+main{padding:clamp(20px,3vw,40px) max(3vw,16px) 48px;max-width:1240px;width:100%}
+h1{font:700 clamp(28px,3.4vw,40px)/1.05 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+h2{font:600 19px/1.25 'Inter Tight',Inter,sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+h3{font:600 16px/1.3 'Inter Tight',Inter,sans-serif;margin:0 0 4px}
+p{margin:0 0 10px}
+.lead{color:var(--mute);max-width:64ch;margin:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.stackp>*+*{margin-top:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-bottom:22px}
+.kpi{display:flex;align-items:center;gap:14px}
+.kpi b{display:block;font:700 clamp(24px,2.6vw,30px)/1.1 'Inter Tight',Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi b small{font-size:15px;color:var(--mute);font-weight:600}
+.kpi span{font-size:14px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:1120px){.cols{grid-template-columns:minmax(0,1fr)}}
+.paper{background-color:var(--paper);background-image:repeating-radial-gradient(circle at 115% -20%,transparent 0 9px,color-mix(in srgb,var(--g) 8%,transparent) 9px 10px)}
+.devs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.dc{font:inherit;text-align:left;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;cursor:pointer;transition:transform .15s,border-color .15s}
+.dc:hover{border-color:var(--g)}
+.dc{justify-content:stretch;align-items:stretch}
+.app.nolog{display:block}.app.nolog aside{display:none}.app.nolog main{max-width:none;padding:0}
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+@media(max-width:900px){.login{grid-template-columns:minmax(0,1fr)}.lside{display:none}}
+.lside{background:#0b3d2a;color:#fff;padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;gap:28px;justify-content:space-between}
+.lside .logo{color:#fff}
+.lside h2{font:700 clamp(30px,3.4vw,42px)/1.05 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px}
+.lside p{color:#cfe3d7;margin:0}
+.lform{padding:clamp(24px,4vw,56px) max(4vw,16px);display:flex;flex-direction:column;justify-content:center;max-width:640px;width:100%;margin:0 auto}
+.spaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+@media(max-width:480px){.spaces{grid-template-columns:minmax(0,1fr)}}
+.sp{font:inherit;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer;justify-content:flex-start}
+.sp[aria-pressed=true]{border:2px solid var(--g);background:var(--gs)}
+.sp b{display:block;font-size:15px}.sp small{color:var(--mute);font-size:13px;font-weight:400}
+.demo{border:1px dashed color-mix(in srgb,var(--g) 50%,transparent);border-radius:14px;padding:14px 16px;margin-top:20px;font-size:14px}
+.demo code{font:13px ui-monospace,monospace;background:var(--bg);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.demo li{margin:4px 0}
+.ptabs{display:flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+.ptabs button{flex:1;background:transparent;color:var(--ink);min-height:40px;font-weight:500}
+.ptabs button[aria-pressed=true]{background:var(--g);color:var(--on);font-weight:600}
+.lnk{background:none;border:0;color:var(--g);font-weight:600;padding:0;min-height:36px;text-decoration:underline;cursor:pointer}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;margin-top:12px}.chk input{width:18px;height:18px;min-height:0;margin-top:2px;accent-color:var(--g);flex:none}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:760px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel)}.plan.hi{border:2px solid var(--g)}
+.plan .pr{font:700 28px/1.1 'Inter Tight',Inter,sans-serif;margin:4px 0 2px}
+.plan ul{margin:10px 0 14px;padding-left:20px;font-size:15px}
+.lock{border-style:dashed}
+.acct{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:-6px 0 18px;flex-wrap:wrap}.acct b{display:block;font-size:14px;line-height:1.2}.acct small{color:var(--mute);font-size:12.5px}.acct>span:nth-child(2){text-align:right}.acct button{min-height:40px;font-size:14px}
+@media(max-width:600px){.acct{justify-content:space-between}.acct>span:nth-child(2){text-align:left;flex:1}}
+.err{color:var(--warn);font-size:14px;font-weight:600;margin:8px 0 0}
+.who button{margin-top:10px;width:100%;min-height:40px;font-size:14px}
+@media(max-width:520px){.row[style*=nowrap]{flex-wrap:wrap!important}}
+.code{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.nm{display:flex;gap:12px;align-items:center}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;color:var(--g);flex:none}
+.nm b{display:block;font-size:16px;line-height:1.3}.nm small{color:var(--mute);font-size:13px}
+.wt{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}.wt i{display:block;height:100%;background:var(--g);border-radius:3px}
+.wl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:5px}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--gs);color:var(--g);white-space:nowrap}
+.pill.w{background:var(--warnbg);color:var(--warn)}.pill.x{background:var(--line);color:var(--mute)}
+.rem{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}.rem:first-of-type{border-top:0;padding-top:0}
+.rem .bi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--gs);color:var(--g);flex:none}
+.rem.w .bi{background:var(--warnbg);color:var(--warn)}
+button,.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 18px;border-radius:11px;border:1px solid transparent;background:var(--g);color:var(--on);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.ghost{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.ghost:hover{border-color:var(--g)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--g) 55%,transparent);outline-offset:2px}
+.full{width:100%}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;text-decoration:none;min-height:44px;margin-bottom:6px}
+.cg{border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 28px;box-shadow:0 1px 0 var(--line)}
+.cg .hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px dashed color-mix(in srgb,var(--g) 35%,transparent)}
+.cg .hd span{font-size:13px;color:var(--mute)}
+.cg .hd strong{font:700 clamp(22px,2.6vw,30px)/1.1 'Inter Tight',Inter,sans-serif;letter-spacing:-.02em;display:block}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px 24px;align-content:start}
+.f .k{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.f .k i{font-style:normal;font-weight:700;font-size:12px;min-width:26px;height:20px;padding:0 4px;border-radius:5px;display:grid;place-items:center;background:var(--g);color:var(--on)}
+.f b{display:block;font-weight:600;margin-top:3px}
+.qrw{display:grid;justify-items:center;gap:6px;font-size:12px;color:var(--mute);text-align:center}
+.qr{width:128px;height:128px;background:#fff;border-radius:10px;padding:7px;border:1px solid var(--line)}
+@media(max-width:560px){.cg{grid-template-columns:minmax(0,1fr)}.qrw{justify-items:start}}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow-x:auto;margin:18px 0}
+.tabs button{flex:1 0 auto;background:transparent;color:var(--ink);min-height:42px;font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--g);color:var(--on);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.tl{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 16px 14px;font-size:15px}
+.tl li::before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:3px solid var(--g)}
+.tl time{display:block;font-size:13px;color:var(--mute)}
+.ok{background:var(--gs);border-radius:12px;padding:12px 14px;font-size:15px}
+.alert{display:flex;gap:10px;background:var(--warnbg);border-radius:12px;padding:12px 14px;font-size:15px}
+.alert svg{color:var(--warn);flex:none;margin-top:2px}
+.scen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.scen{grid-template-columns:minmax(0,1fr)}}
+.sc{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
+.sc.best{border:2px solid var(--g);background:var(--gs)}
+.sc .price{font:700 28px/1.1 'Inter Tight',Inter,sans-serif;white-space:nowrap;margin:8px 0 2px}
+.sc small{color:var(--mute);font-size:13px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.steps label{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:15px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.steps label:first-child{border-top:0}
+.steps input{width:20px;height:20px;min-height:0;margin-top:2px;accent-color:var(--g);flex:none}
+.cert{border:2px solid var(--g);border-radius:16px;padding:20px}
+.cert .pq{display:grid;grid-template-columns:128px minmax(0,1fr);gap:18px;align-items:start;margin-top:12px}
+@media(max-width:520px){.cert .pq{grid-template-columns:minmax(0,1fr)}}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.55 ui-monospace,monospace;overflow-x:auto;max-height:320px;overflow-y:auto}
+.small{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.offer{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.offer b{white-space:nowrap}
+.bar{margin:12px 0}.bar .l{display:flex;justify-content:space-between;gap:10px;font-size:14px}.bar .t{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-top:5px}.bar .t i{display:block;height:100%;background:var(--g);border-radius:5px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.foot{margin-top:28px;font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+.chat{display:flex;flex-direction:column;gap:10px;height:min(52vh,460px);min-height:260px;overflow-y:auto;padding:4px 2px 10px}
+.msg{max-width:86%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--g);color:var(--on);border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg .btn{margin-top:10px;white-space:normal;min-height:40px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font-weight:500;font-size:14px;min-height:40px;text-align:left}
+textarea{font:inherit;font-size:16px;min-height:52px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);resize:vertical;width:100%}
+.aif{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--line);padding-top:12px}
+.scan{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px;border:1px dashed color-mix(in srgb,var(--g) 45%,transparent);border-radius:12px;margin-bottom:14px}
+.scan .file{position:relative;overflow:hidden}
+.scan input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.ia{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.lu{outline:2px solid color-mix(in srgb,var(--g) 40%,transparent)}
+.wf{display:grid;gap:14px}
+.wfh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.node{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px;font-weight:500;transition:background .2s,border-color .2s}
+.node .ni{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--panel);color:var(--g);flex:none}
+.node.ai .ni{background:var(--g);color:var(--on)}
+.node.on{border-color:var(--g);background:var(--gs);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 18%,transparent)}
+.node.done{border-color:color-mix(in srgb,var(--g) 50%,transparent)}
+.node.done .ni{background:var(--g);color:var(--on)}
+.arr{color:var(--mute);font-weight:600}
+.out{border-top:1px solid var(--line);padding-top:12px;font-size:15px}
+.out ul{margin:6px 0 0;padding-left:20px}
+.arch{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:center}
+.arch .box{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);text-align:center;font-size:14px}
+.arch .box b{display:block;font-size:15px}
+.arch .hub{background:var(--g);color:var(--on);border-color:var(--g)}
+.arch .hub small{color:inherit;opacity:.85}
+.ai-tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--g);font-weight:600}
+@media(prefers-reduced-motion:no-preference){.dc:hover{transform:translateY(-2px)}}
+@media(max-width:860px){
+.app{grid-template-columns:minmax(0,1fr)}
+aside{position:sticky;height:auto;flex-direction:column;gap:10px;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line);z-index:5}
+nav{flex-direction:row;overflow-x:auto;gap:4px;margin:0 -4px}
+nav a{flex:none;min-height:40px}
+nav .sec,.who{display:none}
+}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+</style>
+</head>
+<body>
+<div class="app" id="shell">
+<aside>
+  <a class="logo" href="#accueil"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="6" width="22" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 25h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M17 3.5c6 0 10 3 11 9.5-6 1-10-2.5-11-9.5z" fill="#4caf50"/></svg>Numevia</a>
+  <nav id="nav" aria-label="Navigation principale"></nav>
+  <div class="who" id="who"></div>
+</aside>
+<main id="app"></main>
+</div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('fr-FR');
+const today=()=>new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const YEAR=2026;
+const I={laptop:'<path d="M4 5h16v11H4z"/><path d="M2 19.5h20"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18h2"/>',tablet:'<rect x="4.5" y="2.5" width="15" height="19" rx="2.2"/><path d="M11 18h2"/>',console:'<path d="M7 8h10a5 5 0 0 1 5 5 3 3 0 0 1-5.4 1.8L15.5 13h-7l-1.1 1.8A3 3 0 0 1 2 13a5 5 0 0 1 5-5z"/><path d="M7.5 10v3M6 11.5h3"/>',home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',city:'<path d="M3 21h18"/><path d="M5 21V10l5-3v14"/><path d="M10 21V4l9 4v13"/><path d="M14 11h2M14 15h2"/>',factory:'<path d="M3 21V10l6 3v-3l6 3V5h6v16z"/><path d="M3 21h18"/>',bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',hook:'<path d="M18 16.5a3.5 3.5 0 1 1-3-5.4"/><path d="M9 7.5a3.5 3.5 0 1 1 3 5.4l-3 5.6"/><path d="M6 16.5h6"/>',db:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',filter:'<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/>',scale:'<path d="M12 4v16M7 20h10"/><path d="M5 8h14"/><path d="M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>',flow:'<rect x="3" y="4" width="6" height="5" rx="1.2"/><rect x="15" y="4" width="6" height="5" rx="1.2"/><rect x="9" y="15" width="6" height="5" rx="1.2"/><path d="M9 6.5h6M18 9v3H12v3"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>'};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const TI={'Ordinateur portable':'laptop','Smartphone':'phone','Tablette':'tablet','Console de jeux':'console'};
+const BONUS={'Ordinateur portable':[50,150],'Smartphone':[25,0],'Tablette':[25,0],'Console de jeux':[20,0]};
+const CO2={'Ordinateur portable':[156,30,10],'Smartphone':[40,6,2],'Tablette':[60,10,3],'Console de jeux':[90,15,5]};
+const PRIX={'Ordinateur portable':[160,450,800],'Smartphone':[110,280,600],'Tablette':[90,220,400],'Console de jeux':[80,250,450]};
+const STEPS={'Ordinateur portable':['Sauvegarder vos photos et documents','Vous déconnecter de vos comptes (Google, Apple, Microsoft) et des navigateurs','Réinitialiser l’ordinateur avec l’option qui nettoie entièrement le disque','Vérifier qu’au redémarrage aucun compte ni fichier n’apparaît'],'Smartphone':['Sauvegarder photos, contacts et conversations','Désactiver la localisation de l’appareil et vous déconnecter de votre compte','Réinitialiser aux paramètres d’usine','Retirer la carte SIM et la carte mémoire'],'Tablette':['Sauvegarder vos fichiers','Vous déconnecter de votre compte et désactiver la localisation','Réinitialiser aux paramètres d’usine','Vérifier que l’écran d’accueil est vierge'],'Console de jeux':['Sauvegarder vos parties en ligne','Désactiver la console principale de votre compte','Réinitialiser la console','Vérifier qu’aucun profil ne reste']};
+const NAV=[['accueil','home','Mes appareils'],['assistant','spark','Assistant IA'],['offres','tag','Offres'],['projet','map','Notre projet'],['coulisses','flow','Coulisses (n8n)'],['donnees','lock','Vos données'],'Espaces professionnels',['entreprises','brief','Entreprises'],['collectivite','city','Collectivité'],['fabricants','factory','Reconditionneurs']];
+const VIEWS=['compte','entreprises','accueil','assistant','appareil','coulisses','offres','projet','donnees','collectivite','fabricants'];
+const INIT=()=>({pick:null,sub:'hist',gain:0,co2:0,devices:[
+ {id:'MV-01',name:'Ordinateur portable de la maison',type:'Ordinateur portable',year:2020,bought:'12 mars 2020',until:'12 mars 2022',status:'actif',issue:'La batterie ne tient plus que 40 minutes',hist:[['mars 2020','Achat neuf en magasin, 749 €']]},
+ {id:'MV-02',name:'Smartphone de Léa',type:'Smartphone',year:2025,bought:'2 septembre 2025',until:'2 septembre 2027',status:'actif',issue:'Ne se charge plus',hist:[['sept. 2025','Achat neuf, 429 €']]},
+ {id:'MV-03',name:'Tablette des enfants',type:'Tablette',year:2019,bought:'24 décembre 2019',until:'24 décembre 2021',status:'actif',issue:'',hist:[['déc. 2019','Cadeau, achat neuf']]},
+ {id:'MV-04',name:'Ancien smartphone du tiroir',type:'Smartphone',year:2018,bought:'2018',until:'2020',status:'dormant',issue:'Plus utilisé',hist:[['2018','Achat neuf'],['2023','Rangé dans un tiroir, photos et comptes encore présents']]}]});
+let S=INIT();
+try{const s=localStorage.getItem('numeviaP3');if(s)S=JSON.parse(s)}catch(e){}
+S.chats=S.chats||{};
+if(S.session==='particulier'&&!S.user)S.user='foyer.martin@demo.numevia.eu';
+const save=()=>{try{localStorage.setItem('numeviaP3',JSON.stringify(S))}catch(e){}};
+const dev=()=>S.devices.find(d=>d.id===S.pick);
+const garantie=d=>+String(d.until).slice(-4)>=2027;
+const repairs=d=>d.hist.filter(h=>/^Réparé/.test(h[1])).length;
+function score(){const live=S.devices.filter(d=>d.status!=='sorti');let r=0,o=0;S.devices.forEach(d=>{r+=repairs(d);if(d.status==='sorti')o++});const age=live.reduce((a,d)=>a+(YEAR-d.year),0)/Math.max(1,live.length);return Math.min(100,Math.round(34+r*12+o*14+Math.min(age,6)*3))}
+function valeur(d){const v=PRIX[d.type][2]*Math.pow(.82,Math.max(0,YEAR-d.year));return [Math.round(v/10)*10,Math.round(v*.82/10)*10]}
+function qr(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;const n=21,c=5.5;let r='';
+ const fin=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}" fill="#12201a"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}" fill="#12201a"/>`;
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;h=(h*1103515245+12345)>>>0;if(h>>>16&1)r+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}" fill="#12201a"/>`}
+ return `<svg class="qr" viewBox="0 0 ${n*c} ${n*c}" role="img" aria-label="QR code de démonstration ${esc(id)}">${r}${fin(0,0)}${fin(14,0)}${fin(0,14)}</svg>`}
+const pill=d=>d.status==='sorti'?'<span class="pill x">Donné ou vendu</span>':d.status==='dormant'?'<span class="pill w">Données encore dedans</span>':d.issue?'<span class="pill w">En panne</span>':garantie(d)?'<span class="pill">Sous garantie</span>':'<span class="pill">En service</span>';
+const foot='<p class="foot">Démo du projet EtNa. Foyer, collectivité, appareils, prix et facteurs d’émission fictifs ou approximatifs, à remplacer par des données sourcées (ADEME, economie.gouv.fr).</p>';
+
+function rappels(){const R=[];S.devices.forEach(d=>{
+ if(d.status==='dormant')R.push(['w',`<b>${esc(d.name)}</b> dort avec vos photos et vos comptes. Vous pouvez le donner ou le vendre sans risque.`,d.id]);
+ else if(d.status==='actif'&&garantie(d))R.push(['',`Garantie de <b>${esc(d.name)}</b> jusqu’au ${esc(d.until)}. Rappel deux mois avant pour faire jouer vos droits.`,d.id]);
+ else if(d.status==='actif'&&YEAR-d.year>=5)R.push(['',`<b>${esc(d.name)}</b> a ${YEAR-d.year} ans. Un diagnostic batterie chez un réparateur labellisé peut lui offrir quelques années de plus.`,d.id]);});
+ return R.length?R.map(([c,t,id])=>`<div class="rem ${c}"><span class="bi">${ic(c?'warn':'bell',18)}</span><span>${t} <a href="#appareil" data-pick="${id}">Ouvrir</a></span></div>`).join(''):'<p class="small">Aucun rappel pour le moment.</p>'}
+
+function addForm(){const k=S.scan||{},lu=f=>k[f]!=null&&k[f]!==''?'class="lu"':'';
+ const scan=!isPlus()?'<p class="small">La lecture des factures par IA fait partie de <a href="#compte">Numevia Plus</a>. Remplissez les champs à la main.</p>':VIS==='on'?`<div class="scan"><span class="ico">${ic('spark',22)}</span><div style="flex:1 1 220px"><b>Photographiez la facture</b><p class="small" style="margin:2px 0 0">L’IA lit le modèle, la date d’achat, le prix et le vendeur. Vous vérifiez avant d’enregistrer.</p></div>
+ <span class="btn file">${S.scanning?'Lecture en cours…':'Choisir une photo'}<input type="file" id="aFile" accept="image/*" capture="environment" ${S.scanning?'disabled':''} aria-label="Photo de la facture"></span>
+ ${S.scanMsg?`<p class="small" style="flex-basis:100%;margin:0">${esc(S.scanMsg)}</p>`:''}</div>`:VIS==='off'?'<p class="small">La lecture de facture par IA n’est pas disponible dans cette vue. Remplissez les champs à la main.</p>':'';
+ return `<form class="panel" id="addF" style="margin-bottom:20px"><h2>Nouvelle carte grise</h2>${scan}
+ <div class="row"><label style="flex:2 1 220px">Nom de l’appareil<input id="aName" required ${lu('name')} value="${esc(k.name||'')}" placeholder="Ordinateur de Sam"></label>
+ <label style="flex:1 1 170px">Type<select id="aType" ${lu('type')}>${Object.keys(TI).map(t=>`<option ${k.type===t?'selected':''}>${t}</option>`).join('')}</select></label>
+ <label style="flex:1 1 160px">Date d’achat<input id="aDate" type="date" required ${lu('date')} value="${esc(k.date||'')}" max="2026-12-31"></label></div>
+ <div class="row" style="margin-top:10px"><label style="flex:1 1 120px">Prix TTC (€)<input id="aPrice" type="number" min="0" step="0.01" ${lu('price')} value="${esc(k.price??'')}"></label>
+ <label style="flex:2 1 200px">Vendeur<input id="aShop" ${lu('shop')} value="${esc(k.shop||'')}"></label>
+ <label style="flex:1 1 150px">État à l’achat<select id="aCond" ${lu('cond')}><option ${k.cond!=='reconditionné'?'selected':''}>neuf</option><option ${k.cond==='reconditionné'?'selected':''}>reconditionné</option></select></label></div>
+ ${S.scan?'<p class="small" style="margin:10px 0 0">Les champs encadrés ont été lus par l’IA (Claude). Vérifiez-les : une lecture automatique peut se tromper. La photo n’est pas conservée.</p>':''}
+ <div class="row" style="margin-top:14px"><button type="submit">Créer la carte grise</button><button type="button" class="ghost" data-act="cancel">Annuler</button></div></form>`}
+function home(){
+ const sc=score(),C=2*Math.PI*22,live=S.devices.filter(d=>d.status!=='sorti').length;
+ const card=d=>{const g=garantie(d),y0=+String(d.until).slice(-4)-2,pct=Math.max(0,Math.min(100,(YEAR+.92-y0)/2*100));
+  return `<button type="button" class="dc paper" data-pick="${esc(d.id)}"><span class="code"><span>Carte grise ${esc(d.id)}</span>${pill(d)}</span>
+  <span class="nm"><span class="ico">${ic(TI[d.type]||'laptop',22)}</span><span><b>${esc(d.name)}</b><small>${esc(d.type)}, ${esc(d.year)}${d.issue&&d.status==='actif'?' · '+esc(d.issue):''}</small></span></span>
+  ${d.status==='sorti'?'':`<span><span class="wl"><span>Garantie légale</span><span>${g?'jusqu’au '+esc(d.until):'terminée'}</span></span><span class="wt"><i style="width:${g?pct:100}%;${g?'':'background:var(--mute);opacity:.4'}"></i></span></span>`}</button>`};
+ return `<div class="top"><div><h1>Le carnet de vos appareils</h1><p class="lead">Chaque appareil du foyer a sa carte grise : achat, garantie, réparations, revente. Vos droits s’appliquent en un clic.</p></div>
+ <div class="row"><button type="button" class="ghost" data-act="switch" data-sp="entreprise">${ic('brief',18)} Vous êtes une entreprise ?</button><button type="button" data-act="add">${ic('plus',18)} Ajouter un appareil</button></div></div>
+ ${S.adding?addForm():''}
+ <div class="kpis">
+  <div class="panel kpi"><svg width="58" height="58" viewBox="0 0 56 56" role="img" aria-label="Score ${sc} sur 100"><circle cx="28" cy="28" r="22" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="28" cy="28" r="22" fill="none" stroke="var(--g)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*sc/100} ${C}" transform="rotate(-90 28 28)"/></svg><div><b>${sc}<small> / 100</small></b><span>Score numérique responsable</span></div></div>
+  <div class="panel kpi"><div><b>${fmt(S.gain)} €</b><span>économisés en réparant plutôt qu’en rachetant</span></div></div>
+  <div class="panel kpi"><div><b>${fmt(S.co2)} kg</b><span>de CO₂e évités</span></div></div>
+  <div class="panel kpi"><div><b>${live}</b><span>appareils suivis</span></div></div>
+ </div>
+ <div class="cols"><section><h2>Appareils du foyer</h2><div class="devs">${S.devices.length?S.devices.map(card).join(''):'<p class="lead">Votre carnet est vide. Ajoutez votre premier appareil pour créer sa carte grise.</p>'}</div>${!isPlus()?`<p class="small">Formule gratuite : ${S.devices.filter(d=>d.status!=='sorti').length} appareil${S.devices.filter(d=>d.status!=='sorti').length>1?'s':''} sur 3. <a href="#compte">Passer à Numevia Plus</a></p>`:''}</section>
+ <div class="stackp">${isPlus()?`<section class="panel"><h2>Vos rappels</h2>${rappels()}</section>`:lockBox('Rappels de garantie','Numevia vous prévient deux mois avant la fin de chaque garantie, et vous alerte quand un appareil dort avec vos données.')}
+ <section class="panel"><span class="ai-tag">${ic('spark',16)} Vigie, l’assistant IA</span><h2 style="margin-top:6px">Une panne ? Décrivez-la à Vigie</h2><p style="font-size:15px">Vigie pose un premier diagnostic, vérifie votre garantie et vous dit s’il vaut mieux réparer.</p><a class="btn full" href="#assistant">Ouvrir l’assistant</a></section>
+ <section class="panel"><h2>Le score, comment ça marche</h2><p class="small" style="margin:0">Il se calcule sur vos actes réels : réparations, durée de vie des appareils, sorties avec données effacées. Pas sur un questionnaire.</p></section>
+ <section class="panel"><h2>Une petite entreprise ?</h2><p style="font-size:15px">Inventaire du parc, comparateur en coût total et certificats de sortie pour les TPE.</p><button type="button" class="ghost" data-act="switch" data-sp="entreprise">Changer d’espace</button></section></div></div>${foot}`;
+}
+
+function appareil(){
+ const d=dev();if(!d)return home();
+ const g=garantie(d),[v]=valeur(d),rep=repairs(d);
+ const F=[['A','Identifiant',d.id],['B','Mise en service',d.bought],['C.1','Détenteur','Foyer Martin'],['D.1','Catégorie',d.type],['E','Garantie légale',(g?'Jusqu’au ':'Terminée le ')+d.until],['F','État',d.status==='sorti'?'Sorti du foyer':d.issue||'Bon état'],['G','Réparations',rep?rep+' enregistrée'+(rep>1?'s':''):'Aucune'],['H','Valeur de revente',d.status==='actif'?'Environ '+fmt(v)+' €':'Non estimée']];
+ const T=[['hist','Historique'],['droits','Mes droits'],['panne','Il est en panne'],['sortie','Je m’en sépare']];
+ const sub=d.status==='sorti'?'hist':S.sub;
+ const body=sub==='droits'?rights(d):sub==='panne'?repair(d):sub==='sortie'?leave(d):hist(d);
+ return `<a class="back" href="#accueil">${ic('back',18)} Mes appareils</a>
+ <article class="cg paper"><div class="hd"><div><span>Certificat Numevia · carte grise de l’appareil</span><strong>${esc(d.name)}</strong></div><div class="row" style="align-items:center">${pill(d)}${d.status==='sorti'?'':`<button type="button" class="ghost" data-act="askai">${ic('spark',17)} Demander à l’assistant</button>`}</div></div>
+ <div class="fields">${F.map(([c,k,x])=>`<div class="f"><span class="k"><i>${c}</i>${k}</span><b>${esc(x)}</b></div>`).join('')}</div>
+ <div class="qrw">${qr(d.id)}<span>Scanner pour vérifier</span></div></article>
+ ${d.status==='sorti'?'':`<div class="tabs" role="group" aria-label="Actions sur l’appareil">${T.map(([k,n])=>`<button type="button" data-sub="${k}" aria-pressed="${k===sub}">${n}</button>`).join('')}</div>`}
+ <div style="${d.status==='sorti'?'margin-top:18px':''}">${body}</div>${foot}`;
+}
+function hist(d){const [v,v1]=valeur(d);
+ return `<div class="two"><section class="panel"><h2>Historique</h2><ul class="tl">${d.hist.map(([t,x])=>`<li><time>${esc(t)}</time>${esc(x)}</li>`).join('')}</ul></section>
+ <section class="panel"><h2>À la revente</h2>${d.status==='actif'&&!isPlus()?'<p class="small" style="margin:0 0 12px">Le suivi de la valeur de revente fait partie de <a href="#compte">Numevia Plus</a>.</p>':''}${d.status==='actif'&&isPlus()?`<div class="ok" style="margin-bottom:12px">Valeur estimée : <b>${fmt(v)} €</b> aujourd’hui, environ ${fmt(v1)} € dans un an.</div>`:''}
+ <p style="font-size:15px"><b>Transmis à l’acheteur :</b> modèle, date d’achat, réparations, état de la batterie, attestation d’effacement.</p><p style="font-size:15px;margin:0"><b>Jamais transmis :</b> votre nom, vos factures, vos comptes, vos fichiers.</p></section></div>`}
+function lettre(d){return `Objet : mise en œuvre de la garantie légale de conformité
+
+Madame, Monsieur,
+
+J’ai acheté le ${d.bought} dans votre magasin un ${d.type.toLowerCase()} (${d.name}). Il présente le défaut suivant : ${(d.issue||'à décrire').toLowerCase()}.
+
+Conformément aux articles L. 217-3 et suivants du code de la consommation, je vous demande de procéder à la mise en conformité de ce bien, par sa réparation ou son remplacement, sans frais pour moi.
+
+Vous trouverez ci-joint la facture d’achat. Je vous remercie de m’indiquer sous quinze jours la suite que vous donnerez à cette demande.
+
+Veuillez agréer, Madame, Monsieur, mes salutations distinguées.
+
+Nom, adresse, date, signature`}
+function rights(d){const g=garantie(d),[b,seuil]=BONUS[d.type];
+ return `<div class="two"><section class="panel"><h2>Garantie légale de conformité</h2><p style="font-size:15px">${g?`Active jusqu’au ${esc(d.until)}. En cas de défaut, le vendeur doit réparer ou remplacer l’appareil sans frais (articles L. 217-3 et suivants du code de la consommation).`:`Terminée depuis le ${esc(d.until)}. Le bonus réparation prend le relais.`}</p>
+ ${g?`<button type="button" class="full" data-act="letter">Préparer la lettre au vendeur</button>${S.letter?`<pre style="margin-top:12px">${esc(lettre(d))}</pre><button type="button" class="ghost" data-act="copyLetter">Copier la lettre</button> <span id="msg" class="small"></span>`:''}`:''}</section>
+ <div class="stackp"><section class="panel"><h2>Bonus réparation</h2><p style="font-size:15px">${g?'Réservé aux appareils hors garantie, il s’appliquera après le '+esc(d.until)+'.':`${b} € déduits de la facture chez un réparateur labellisé QualiRépar${seuil?`, pour une facture d’au moins ${seuil} € TTC`:''}.`}</p>${g?'':'<button type="button" class="ghost full" data-sub="panne">Comparer réparer ou racheter</button>'}</section>
+ <section class="panel"><h2>Pièces détachées</h2><p style="font-size:15px;margin:0">Le vendeur doit indiquer si et pendant combien de temps les pièces détachées sont disponibles (article L. 111-4 du code de la consommation). Numevia garde cette information dans la carte grise.</p></section></div></div>
+ <p class="small" style="margin-top:12px">Information juridique générale et documents types. Numevia ne donne pas de consultation juridique personnalisée.</p>`}
+function repair(d){
+ if(d.status!=='actif')return `<section class="panel"><p style="margin:0">Cet appareil n’est plus utilisé. Passez à « Je m’en sépare » pour effacer vos données avant de le donner ou de le vendre.</p></section>`;
+ const g=garantie(d);
+ if(g&&!S.accident)return `<section class="panel"><h2>Vérifiez d’abord la garantie</h2><p>Votre ${esc(d.type.toLowerCase())} est encore couvert par la garantie légale de conformité jusqu’au ${esc(d.until)} (articles L. 217-3 et suivants du code de la consommation).</p><p>Si la panne vient d’un défaut, le vendeur doit réparer ou remplacer sans frais. Un dommage accidentel, comme un écran tombé, n’est pas couvert.</p><div class="row"><button type="button" data-sub="droits">Faire jouer la garantie</button><button type="button" class="ghost" data-act="accident">C’est un accident, comparer les options</button></div></section>`;
+ const [b,seuil]=BONUS[d.type],[c0,c1,c2]=CO2[d.type],[p0,p1,p2]=PRIX[d.type];
+ const devis=S.devis??p0,bonus=!g&&devis>=seuil?Math.min(b,devis):0,rp=devis-bonus;
+ const r=[['Réparer',rp,c2],['Reconditionné',p1,c1],['Neuf',p2,c0]];
+ const best=r.reduce((a,x)=>x[1]/p2+x[2]/c0<a[1]/p2+a[2]/c0?x:a);
+ return `<section class="panel"><div class="row" style="justify-content:space-between;align-items:end;margin-bottom:14px"><div><h2 style="margin:0">Réparer ou racheter ?</h2><p class="small" style="margin:4px 0 0">${esc(d.issue||'Panne')}</p></div><label style="flex:0 1 240px">Devis de réparation (€ TTC)<input id="devis" type="number" min="0" value="${devis}"></label></div>
+ <div class="scen">${r.map(([n,p,c])=>`<div class="sc ${n===best[0]?'best':''}"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${n}</h3>${n===best[0]?'<span class="pill">Le plus malin</span>':''}</div><div class="price">${fmt(p)} €</div><small>${fmt(c)} kg CO₂e</small></div>`).join('')}</div>
+ <div class="ok" style="margin-top:14px">${bonus?`Bonus réparation de <b>${bonus} €</b> déduit directement chez un réparateur QualiRépar. Vous payez <b>${fmt(rp)} €</b>.`:g?'Pas de bonus réparation : il est réservé aux appareils hors garantie.':`Pas de bonus : pour un ${esc(d.type.toLowerCase())}, la facture doit atteindre ${seuil} € TTC.`}</div>
+ <div class="two" style="margin-top:16px"><div>${isPlus()?'':'<span class="pill">Numevia Plus</span><p class="small" style="margin:6px 0 10px">Avec Numevia Plus, Numevia demande pour vous deux devis à ces réparateurs, bonus déduit. <a href="#compte">Découvrir</a></p>'}<h3>Réparateurs QualiRépar proches</h3><p style="font-size:15px;margin:6px 0 2px"><b>Atelier Répar’Tout</b>, 0,8 km, diagnostic gratuit</p><p style="font-size:15px;margin:0 0 6px"><b>Ordi Seconde Vie</b>, 1,5 km, réparation sous 48 h</p><p class="small" style="margin:0">Exemples fictifs. Numevia ne touche aucune commission : le classement ne dépend que de la distance et des avis.</p></div>
+ <div style="align-self:end"><button type="button" class="full" data-act="repair">Je fais réparer</button></div></div></section>`}
+function leave(d){
+ if(S.cert&&S.cert.id===d.id)return certView(d);
+ return `<div class="two"><section class="panel"><h2>Quatre gestes avant de vous en séparer</h2><div class="steps" id="steps">${STEPS[d.type].map(t=>`<label><input type="checkbox" class="st"> ${esc(t)}</label>`).join('')}</div></section>
+ <section class="panel"><h2>Et ensuite ?</h2><label>Ce que vous en faites<select id="way"><option>Le vendre en ligne</option><option>Le donner à une association de réemploi</option><option>Le déposer en magasin ou en déchèterie pour recyclage (reprise gratuite)</option></select></label>
+ <button type="button" class="full" id="certBtn" data-act="cert" style="margin-top:14px" disabled>Obtenir mon attestation</button><p class="small" style="margin:10px 0 0">Le bouton s’active quand les quatre gestes sont cochés. L’attestation est gratuite.</p></section></div>`}
+function certView(d){const c=S.cert,sell=/vendre/.test(c.way);
+ return `<div class="two"><section class="cert paper"><span class="small">Attestation d’effacement des données</span><h2 style="margin:2px 0 0">N° ${esc(c.num)}</h2><div class="pq">${qr(c.num)}<div style="font-size:15px"><p><b>${esc(d.name)}</b></p><p>Données effacées le ${esc(c.stamp)}.</p><p style="margin:0">${esc(c.way)}.</p></div></div>
+ <p class="small" style="margin:12px 0 0">${c.pack?'Version vérifiable en ligne : l’acheteur scanne le QR code et voit l’historique de l’appareil, sans aucune donnée personnelle.':'Attestation gratuite, à conserver.'}</p></section>
+ <div class="stackp">${sell?(c.tr?`<section class="panel"><h2>Historique transmis</h2><p style="font-size:15px">Code à donner à l’acheteur : <b>${esc(c.tr)}</b>. Il retrouve l’appareil dans son propre carnet Numevia.</p><p class="small" style="margin:0">Entre particuliers, seule la garantie des vices cachés s’applique (articles 1641 et suivants du code civil). Un historique transparent protège aussi le vendeur.</p></section>`:`<section class="panel"><h2>Transmettre la carte grise</h2><p style="font-size:15px">L’acheteur récupère l’historique de l’appareil, jamais vos données personnelles.</p><button type="button" class="full" data-act="transfer">Générer le code de transfert</button></section>`):''}
+ ${c.pack?`<section class="panel"><div class="ok">Pack revente activé${isPlus()?', inclus dans Numevia Plus':' (paiement simulé)'}.</div><button type="button" class="ghost full" data-act="copyAd" style="margin-top:12px">Copier le texte d’annonce</button> <span id="msg" class="small"></span></section>`:`<section class="panel"><h2>Rassurez l’acheteur</h2><p style="font-size:15px">Le pack revente rend l’attestation vérifiable en ligne et prépare une fiche et un texte d’annonce.</p><button type="button" class="full" data-act="pack">${isPlus()?'Activer le pack revente, inclus dans Numevia Plus':'Ajouter le pack revente, 4,90 €'}</button></section>`}</div></div>`}
+
+function offres(){
+ const A=[['Habitants, formule gratuite','0 €','Carnet jusqu’à 3 appareils, droits et lettre au vendeur, comparateur, effacement guidé et attestation, export des données.'],['Numevia Plus','2,49 € par mois ou 24 € par an','Appareils illimités, rappels de garantie, lecture des factures par IA, assistant, devis de réparateurs, suivi de la valeur de revente, pack revente inclus. Offert aux habitants des collectivités partenaires.'],['Pack revente','4,90 € par appareil','Attestation vérifiable en ligne, fiche et texte d’annonce prêts à publier.']];
+ const B=[['Collectivités','5 000 à 15 000 € par an','Appli en marque blanche pour les habitants et tableau de bord de prévention des déchets.'],['Reconditionneurs et petits fabricants','3 000 € par gamme, puis 120 € par an et par produit','Passeport numérique (obligatoire pour les batteries, volontaire pour le reconditionné) qui remplit automatiquement le carnet des acheteurs.'],['Entreprises','17 € par mois','Inventaire du parc, comparateur en coût total, certificats de sortie, alertes.']];
+ const card=([n,p,t],hl)=>`<div class="panel" style="${hl?'border:2px solid var(--g)':''}"><div class="offer"><h3 style="margin:0">${n}</h3><b>${p}</b></div><p style="margin:8px 0 0;font-size:15px">${t}</p>${hl?'<span class="pill" style="margin-top:10px">Source de revenus principale</span>':''}</div>`;
+ return `<div class="top"><div><h1>Qui paie quoi</h1><p class="lead">L’usage ponctuel reste gratuit ou se paie à l’acte. Le suivi dans la durée se paie à l’année, et c’est lui qui finance l’appli : les habitants ne paient rien pour l’essentiel.</p></div></div>
+ <div class="two"><section><h2>Gratuit ou à l’acte</h2><div class="stackp">${A.map(o=>card(o)).join('')}</div></section><section><h2>Abonnements annuels</h2><div class="stackp">${B.map((o,i)=>card(o,i===1)).join('')}</div></section></div>
+ <section class="panel" style="margin-top:16px"><h2>Notre règle</h2><p style="margin:0;font-size:15px">Aucune commission versée par les réparateurs ou les vendeurs : le classement ne dépend que de la distance et des avis, ce qui garantit des conseils neutres (article L. 111-7 du code de la consommation).</p></section>
+ <p class="foot">Tarifs : hypothèses de travail du projet EtNa, à tester auprès de collectivités et d’entreprises.</p>`}
+function projet(){
+ const P=[['Produit','Carnet, application, puce NFC et QR code','Équipe technique'],['Droits et conformité','Droits en un clic, garantie légale, droit à la réparation, RGPD, contrats avec les partenaires','Master Droit de l’économie numérique'],['Impact','Score, empreinte carbone, passeport numérique produit','Master Développement durable'],['Partenaires','Réparateurs QualiRépar, reconditionneurs, collectivités','Toute l’équipe']];
+ const R=[['Réparateurs labellisés QualiRépar','Le bonus réparation est déduit directement de la facture de nos utilisateurs.'],['Reconditionneurs','Ils remplissent la carte grise des appareils qu’ils remettent en vente et reprennent les anciens.'],['Collectivités','Elles offrent l’appli à leurs habitants dans leur programme de prévention des déchets.'],['Assureur ou mutuelle, à démarcher','Piste à étudier avec eux : l’historique d’entretien comme argument dans la relation avec l’assuré.']];
+ const E=[['2027','Test dans une ville universitaire avec une dizaine de réparateurs et une première collectivité'],['2028','Extension régionale et premiers abonnements de reconditionneurs'],['Ensuite','Déploiement national, ou rapprochement avec un acteur du reconditionnement ou de la distribution']];
+ return `<div class="top"><div><h1>Notre projet</h1><p class="lead">Numevia vend un suivi de l’appareil dans la durée, pas une puce. L’entreprise s’organise en quatre pôles, s’appuie sur un réseau de partenaires et grandit d’abord en local.</p></div></div>
+ <h2>Quatre pôles, un rôle chacun</h2><div class="grid" style="margin-bottom:22px">${P.map(([n,t,w])=>`<div class="panel"><h3>${n}</h3><p style="font-size:15px">${t}</p><span class="pill" style="white-space:normal">${w}</span></div>`).join('')}</div>
+ <div class="two"><section class="panel"><h2>Nos partenaires</h2>${R.map(([n,t])=>`<p style="font-size:15px"><b>${n}.</b> ${t}</p>`).join('')}</section><section class="panel"><h2>Feuille de route</h2><ul class="tl">${E.map(([t,x])=>`<li><time>${t}</time>${x}</li>`).join('')}</ul></section></div>
+ <p class="foot">Hypothèses de travail du projet EtNa, inspirées du parcours d’Athéo Ingénierie, ESN strasbourgeoise devenue filiale du Groupe OCI.</p>`}
+function donnees(){
+ const K=[['Ce que Numevia garde','Modèle, date d’achat, garantie, réparations, état de la batterie, attestations d’effacement.'],['Ce que Numevia ne garde pas','Le contenu de vos appareils : photos, fichiers, mots de passe.'],['Ce qui part à la revente','L’historique de l’appareil, et lui seul. Jamais votre nom, vos factures ni vos comptes.'],['Ce que voit la collectivité','Des statistiques agrégées et anonymes, jamais une donnée individuelle.']];
+ return `<div class="top"><div><h1>Vos données</h1><p class="lead">La carte grise relie chaque appareil à une personne : ce sont des données personnelles. Leur protection a été pensée dès la conception de l’appli.</p></div></div>
+ <div class="grid" style="margin-bottom:16px">${K.map(([n,t])=>`<div class="panel"><h3>${n}</h3><p style="margin:0;font-size:15px">${t}</p></div>`).join('')}</div>
+ <section class="panel"><h2>Vos droits</h2><div class="row"><button type="button" class="ghost" data-act="export">Voir et copier mes données</button><button type="button" class="ghost" data-act="erase">${S.eraseAsk?'Confirmer l’effacement':'Tout effacer'}</button></div><div id="dataOut" style="margin-top:12px">${S.eraseAsk?'<p class="small" style="margin:0">Tout le carnet sera supprimé et la démo repartira de zéro.</p>':''}</div></section>
+ <p class="foot">Protection des données dès la conception et par défaut (RGPD, art. 25), sécurité adaptée au risque (art. 32), droit à l’effacement (art. 17) et à la portabilité (art. 20). Hébergement en France ou dans l’Union européenne (hypothèse du projet).</p>`}
+function reqPanel(){
+ const C=COLLS[0],Q=(S.requests||[]).filter(q=>q.coll===C),pend=Q.filter(q=>q.status==='attente'),ok=Q.filter(q=>q.status==='validée');
+ return `<section class="panel" style="margin-bottom:16px"><h2>Demandes d’accès des habitants ${pend.length?`<span class="pill w">${pend.length} en attente</span>`:''}</h2>
+ ${S.lastCreds?`<div class="ok" style="margin-bottom:12px"><b>Identifiants générés pour ${esc(S.lastCreds.name)}</b><br>Identifiant <code>${esc(S.lastCreds.login)}</code> · mot de passe provisoire <code>${esc(S.lastCreds.pw)}</code><br><span class="small">Envoyés à ${esc(S.lastCreds.email)} (simulation). L’habitant pourra changer son mot de passe depuis son compte.</span></div>`:''}
+ ${pend.length?`<div class="scroll"><table class="stack"><thead><tr><th>Habitant</th><th>Adresse</th><th>E-mail</th><th>Reçue le</th><th></th></tr></thead><tbody>${pend.map(q=>`<tr><td data-l="Habitant">${esc(q.first+' '+q.last)}</td><td data-l="Adresse">${esc(q.addr+', '+q.cp+' '+q.city)}</td><td data-l="E-mail">${esc(q.email)}</td><td data-l="Reçue le">${esc(q.date)}</td><td><div class="row" style="flex-wrap:nowrap"><button type="button" data-reqok="${q.id}" style="min-height:38px;font-size:14px">Valider</button><button type="button" class="ghost" data-reqno="${q.id}" style="min-height:38px;font-size:14px">Refuser</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="small" style="margin:0">Aucune demande en attente. Les habitants font leur demande depuis la page de connexion, onglet « Via ma collectivité ».</p>'}
+ ${ok.length?`<p class="small" style="margin:12px 0 0">${ok.length} habitant${ok.length>1?'s':''} validé${ok.length>1?'s':''} : ${ok.map(q=>esc(q.first+' '+q.last)+' ('+esc(q.login)+')').join(', ')}. Les adresses ont été supprimées après vérification.</p>`:''}</section>`}
+function collectivite(){
+ const T=[['Ordinateurs portables',412],['Smartphones',538],['Tablettes',164],['Consoles de jeux',122]],m=Math.max(...T.map(t=>t[1]));
+ return `<div class="top"><div><span class="small">Espace réservé à la Métropole Rives-de-Loire</span><h1>Ce que l’appli change sur votre territoire</h1><p class="lead">Les indicateurs de votre programme local de prévention des déchets (article L. 541-15-1 du code de l’environnement), mis à jour chaque jour.</p></div></div>
+ <div class="kpis">${[['4 812','foyers inscrits'],['1 236','réparations orientées vers un réparateur QualiRépar'],['40 800 €','de bonus réparation mobilisés'],['2 140','appareils sortis des tiroirs, données effacées']].map(([b,t])=>`<div class="panel kpi"><div><b>${b}</b><span>${t}</span></div></div>`).join('')}</div>
+ ${reqPanel()}
+ <div class="two"><section class="panel"><h2>Réparations par type d’appareil</h2>${T.map(([n,v])=>`<div class="bar"><div class="l"><span>${n}</span><b>${v}</b></div><div class="t"><i style="width:${v/m*100}%"></i></div></div>`).join('')}<p class="small" style="margin:0">Statistiques agrégées et anonymes : aucune donnée individuelle n’est transmise à la collectivité (RGPD, considérant 26).</p></section>
+ <section class="panel"><h2>Votre licence</h2><p style="font-size:15px">Application aux couleurs de la Métropole, gratuite pour les habitants, tableau de bord et rapport annuel de prévention.</p><div class="ok"><b>8 000 € par an</b> pour un territoire de cette taille.</div></section></div>
+ <p class="foot">Chiffres fictifs. Tarif de démonstration.</p>`}
+const FAB=[{id:'VB-36-14',name:'Batterie 36 V, 14 Ah',env:true,jur:true,pub:true,scans:1284,miss:false},{id:'VB-48-20',name:'Batterie cargo 48 V, 20 Ah',env:true,jur:false,pub:false,scans:0,miss:false},{id:'VB-36-10',name:'Batterie 36 V, 10 Ah',env:false,jur:false,pub:false,scans:0,miss:true}];
+function fabState(){if(!S.fabP)S.fabP=JSON.parse(JSON.stringify(FAB));if(!S.fabSel)S.fabSel='VB-48-20';return S.fabP}
+const FCATS=['Batterie de vélo électrique','Ordinateur reconditionné','Smartphone reconditionné','Tablette reconditionnée'];
+function fabForm(){return `<form class="panel" id="fabF" style="margin-bottom:20px"><h2>Nouveau produit</h2>
+ <div class="row"><label style="flex:2 1 220px">Nom du produit<input id="fName" required placeholder="Batterie 36 V, 17 Ah"></label><label style="flex:1 1 140px">Référence<input id="fRef" placeholder="VB-36-17"></label><label style="flex:1 1 200px">Catégorie<select id="fCat">${FCATS.map(c=>`<option>${c}</option>`).join('')}</select></label></div>
+ <div class="row" style="margin-top:10px"><label style="flex:1 1 170px">Empreinte carbone (kg CO₂e)<input id="fCo2" type="number" min="0" step="0.1"></label><label style="flex:1 1 170px">Durée de vie ou garantie<input id="fLife" placeholder="1 000 cycles, ou garantie 2 ans"></label><label style="flex:1 1 200px">Pièces détachées disponibles jusqu’en<input id="fParts" type="number" min="2026" max="2045" placeholder="2034"></label></div>
+ <p class="small" style="margin:10px 0 0">Obligatoire pour les batteries de vélos à partir du 18 février 2027 (règlement (UE) 2023/1542, article 77). Volontaire pour les appareils reconditionnés tant que les actes délégués du règlement (UE) 2024/1781 ne les visent pas. Les champs laissés vides apparaissent « à compléter » dans le passeport.</p>
+ <div class="row" style="margin-top:14px"><button type="submit">Créer le passeport</button><button type="button" class="ghost" data-act="fcancel">Annuler</button></div></form>`}
+function fabricants(){
+ const P=fabState(),p=P.find(x=>x.id===S.fabSel)||P[0];
+ const st=x=>x.pub?'<span class="pill">Publié</span>':x.miss?'<span class="pill w">Données manquantes</span>':'<span class="pill w">Signature en attente</span>';
+ const F=[['Capacité','720 Wh','Fiche technique','Public'],['Empreinte carbone (art. 7)','78 kg CO₂e par kWh','ACV simplifiée, Base Empreinte ADEME','Public'],['Cobalt, lithium, nickel recyclés (art. 8)','16 %, 6 %, 6 %','Attestation du fournisseur','Public'],['Durée de vie annoncée','1 000 cycles','Rapport d’essai','Public'],['Démontage et pièces','Torx T20, pièces jusqu’en 2034','Guide de réparation','Réparateurs'],['Composition des cellules','NMC 811, graphite','Fournisseur de cellules','Autorités et recycleurs'],['Origine du cobalt (art. 48)','Mine auditée','Rapport de diligence','Autorités']];
+ const done=S.fabRelance&&S.fabRelance[p.id];
+ return `<div class="top"><div><span class="small">Voltéo, assembleur de batteries de vélos électriques, Lyon (entreprise fictive)</span><h1>Vos passeports produits</h1><p class="lead">Chaque passeport publié remplit automatiquement la carte grise de l’acheteur dans Numevia.</p></div><button type="button" data-act="fadd">${ic('plus',18)} Ajouter un produit</button></div>${S.fabAdding?fabForm():''}
+ <div class="alert" style="margin-bottom:16px">${ic('warn',18)}<span>Le passeport est obligatoire pour les batteries de vélos à partir du 18 février 2027 (article 77 du règlement (UE) 2023/1542). L’obligation pèse sur le fabricant ou l’importateur.</span></div>
+ <div class="cols"><section class="panel"><h2>${esc(p.name)} ${st(p)}</h2>
+ ${p.miss?`<div class="alert" style="margin-bottom:12px">${ic('warn',18)}<span>Il manque l’attestation de contenu recyclé du fournisseur de cellules. Sans elle, l’empreinte et l’article 8 ne peuvent pas être signés.</span></div><button type="button" class="full" data-act="relance" ${done?'disabled':''}>${done?'Relance envoyée au fournisseur (simulation)':'Relancer le fournisseur'}</button>`:`
+ <div class="scroll"><table class="stack"><thead><tr><th>Donnée (annexe XIII)</th><th>Valeur</th><th>Source</th><th>Visible par</th></tr></thead><tbody>${(p.fields||F).map(r=>`<tr>${r.map((c,i)=>`<td data-l="${['Donnée','Valeur','Source','Visible par'][i]}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="small">Les données couvertes par le secret des affaires (article L. 151-1 du code de commerce) ne sont montrées qu’aux autorités et aux recycleurs.</p>
+ <div class="row"><button type="button" ${p.env?'class="ghost" disabled':''} data-sign="env">${p.env?'Environnement signé':'Signer (environnement)'}</button><button type="button" ${p.jur?'class="ghost" disabled':''} data-sign="jur">${p.jur?'Juridique signé':'Signer (juridique)'}</button>${p.pub?'':`<button type="button" data-act="pub" ${p.env&&p.jur&&!(p.fields||[]).some(f=>f[1]==='À compléter')?'':'disabled'}>Publier le passeport</button>`}</div>${!p.pub&&(p.fields||[]).some(f=>f[1]==='À compléter')?'<p class="small" style="margin:10px 0 0">Publication impossible tant que des données restent « à compléter ».</p>':''}<div></div>
+ ${p.pub?(p.cat&&!/Batterie/.test(p.cat)?'<div class="ok" style="margin-top:12px">Publié. Le QR code est collé sur l’appareil, avec une puce NFC en option. Passeport volontaire, conçu pour rester compatible avec le règlement (UE) 2024/1781.</div>':'<div class="ok" style="margin-top:12px">Publié. Le QR code est gravé sur la batterie (article 13), avec une puce NFC en option.</div>'):''}`}</section>
+ <div class="stackp"><section class="panel"><h2>Gamme</h2>${P.map(x=>`<button type="button" class="dc paper full" style="margin-bottom:10px;${x.id===p.id?'border:2px solid var(--g)':''}" data-fab="${x.id}"><span class="code"><span>${esc(x.id)}</span>${st(x)}</span><b style="font-size:15px">${esc(x.name)}</b>${x.cat?`<small class="small">${esc(x.cat)}</small>`:''}</button>`).join('')}</section>
+ <div class="kpis" style="margin:0"><div class="panel kpi"><div><b>${P.filter(x=>x.pub).length} / ${P.length}</b><span>passeports publiés</span></div></div><div class="panel kpi"><div><b>${fmt(P.reduce((a,x)=>a+x.scans,0))}</b><span>scans d’acheteurs</span></div></div></div></div></div>
+ <p class="foot">Offre : 3 000 € par gamme pour la mise en conformité, puis 120 € par an et par produit (tarifs de démonstration).</p>`}
+
+const SYS=`Tu es Vigie, l’assistant IA de Numevia, qui veille sur les appareils de ses utilisateurs. Tu n’es pas une personne et tu ne le prétends jamais. Numevia est une application qui tient la « carte grise » des appareils électroniques d’un foyer en France. Réponds en français, en 130 mots au plus, en phrases simples, sans titres ni listes à puces longues.
+Tu aides à : diagnostiquer une panne (causes probables, gestes sans risque à essayer) ; savoir si la garantie légale de conformité s’applique (articles L. 217-3 et suivants du code de la consommation, deux ans pour un bien neuf ; un dommage accidentel comme une chute ou un liquide n’est pas couvert) ; savoir si le bonus réparation s’applique (appareil hors garantie, réparateur labellisé QualiRépar, barème donné ci-dessous) ; choisir entre réparer, reconditionné ou neuf ; préparer une revente ou un don (effacement des données).
+Quand tu énonces une règle de droit, cite l’article. Tu donnes une information générale, pas une consultation juridique personnalisée.
+Sécurité : batterie gonflée, odeur de brûlé, chaleur anormale, fumée ou appareil tombé dans l’eau, conseille d’arrêter de l’utiliser et de ne pas le charger, puis de le confier à un professionnel.
+N’invente ni nom de réparateur, ni prix précis autre que ceux fournis. Si une action de l’application aide la personne, appelle une seule fois l’outil suggerer_action.`;
+const ACTS={garantie:['droits','Préparer la lettre de garantie'],reparer:['panne','Ouvrir le comparateur réparer ou racheter'],separer:['sortie','Effacer mes données et m’en séparer']};
+const CHIPS=['Mon écran a des lignes depuis une chute, c’est couvert ?','La batterie a gonflé, que faire ?','Ça vaut le coup de le réparer ?','Que dois-je faire avant de le vendre ?'];
+let AI=null,AIS='wait',ctrl=null;
+const fmtAI=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function ctx(d){const [b,seuil]=BONUS[d.type],[p0,p1,p2]=PRIX[d.type];
+ return `Carte grise de l’appareil (aucune donnée sur son détenteur) : catégorie ${d.type} ; mis en service le ${d.bought} ; garantie légale de conformité ${garantie(d)?'active jusqu’au':'terminée le'} ${d.until} ; problème déclaré : ${d.issue||'aucun'} ; statut : ${d.status==='dormant'?'rangé, plus utilisé':d.status}. Historique : ${d.hist.map(h=>h[0]+', '+h[1]).join(' ; ')}. Bonus réparation pour ce type : ${b} €${seuil?` pour une facture d’au moins ${seuil} € TTC`:''}. Prix moyens de démonstration : réparation ${p0} €, reconditionné ${p1} €, neuf ${p2} €.`}
+const SYSPRO={
+ entreprise:`Tu es Vigie, l’assistant IA de Numevia, ici dans l’espace d’une petite entreprise qui gère son parc informatique. Tu n’es pas une personne et tu ne le prétends jamais. Réponds en français, en 130 mots au plus, phrases simples.
+Tu aides à choisir entre réparer, acheter reconditionné ou neuf en coût total (prix, électricité, durée d’usage) et en carbone, à préparer la sortie d’un appareil (sauvegarde, déconnexion des comptes, effacement sécurisé selon les recommandations de la CNIL, filière de déchets d’équipements électriques et électroniques, articles L. 541-2 et R. 543-172 et suivants du code de l’environnement), et à respecter le RGPD (articles 5 et 32) pour les données clients.
+Point de droit important : entre professionnels, la garantie légale de conformité du code de la consommation ne s’applique pas ; ce sont l’obligation de délivrance conforme (article 1604 du code civil) et la garantie des vices cachés (articles 1641 et suivants) qui jouent, en plus de la garantie commerciale éventuelle. Cite l’article quand tu donnes une règle. Information générale, pas une consultation juridique.`,
+ collectivite:`Tu es Vigie, l’assistant IA de Numevia, ici dans l’espace d’une collectivité partenaire. Tu n’es pas une personne et tu ne le prétends jamais. Réponds en français, en 150 mots au plus, ton professionnel.
+Tu aides à lire et présenter les indicateurs de réparation et de réemploi dans le programme local de prévention des déchets (article L. 541-15-1 du code de l’environnement), à rédiger une communication aux habitants ou une note pour les élus, à traiter les demandes d’accès des habitants dans le respect du RGPD (minimisation, article 5, 1, c ; suppression de l’adresse après vérification), et à rappeler les règles d’achat public (un marché de services de moins de 60 000 € HT peut être passé sans publicité ni mise en concurrence, article R. 2122-8 du code de la commande publique). Tu ne reçois aucune donnée individuelle d’habitant et tu n’en demandes pas. Information générale, pas une consultation juridique.`,
+ reconditionneur:`Tu es Vigie, l’assistant IA de Numevia, ici dans l’espace d’un reconditionneur ou d’un petit fabricant qui publie des passeports produits. Tu n’es pas une personne et tu ne le prétends jamais. Réponds en français, en 150 mots au plus.
+Tu aides à remplir et publier les passeports : règlement batteries (UE) 2023/1542 (passeport obligatoire pour les batteries de moyens de transport légers et les batteries industrielles de plus de 2 kWh à partir du 18 février 2027, article 77 ; empreinte carbone, article 7 ; contenu recyclé, article 8 ; marquage et QR code, article 13), règlement écoconception (UE) 2024/1781 (passeport volontaire pour les appareils reconditionnés tant que les actes délégués ne les visent pas), secret des affaires (article L. 151-1 du code de commerce) et allégations environnementales (directive (UE) 2024/825, éviter les mentions vagues comme « écologique »). Tu peux rédiger une relance à un fournisseur. Information générale, pas une consultation juridique.`};
+const CHIPS_PRO={
+ entreprise:['Le portable de l’accueil a 6 ans, réparer ou remplacer ?','Comment effacer un disque avant de donner un ordinateur ?','Quelle garantie s’applique à un achat pro ?'],
+ collectivite:['Rédige un message aux habitants pour lancer Numevia','Comment présenter ces chiffres aux élus ?','Combien de temps garder les demandes d’accès ?'],
+ reconditionneur:['Qu’est-ce qui manque pour publier la batterie 36 V, 10 Ah ?','Rédige une relance au fournisseur de cellules','Le passeport est-il obligatoire pour un smartphone reconditionné ?']};
+function ctxPro(){
+ if(S.session==='entreprise'){const E=entState();return 'Parc de l’entreprise (données d’exemple) : '+E.devices.map(d=>`${d.id} ${d.name}, ${d.type}, ${d.year}, état ${d.state}, garantie ${d.warranty}, statut ${d.status}${d.decided?', décision '+d.decided:''}`).join(' ; ')+'.'}
+ if(S.session==='collectivite'){const n=(S.requests||[]).filter(q=>q.coll===COLLS[0]&&q.status==='attente').length;return `Collectivité : Métropole Rives-de-Loire. Indicateurs : 4 812 foyers inscrits, 1 236 réparations orientées vers un réparateur QualiRépar, 40 800 € de bonus réparation mobilisés, 2 140 appareils sortis des tiroirs avec données effacées. Licence : 8 000 € par an. Demandes d’accès en attente : ${n} (aucune donnée individuelle transmise à l’assistant).`}
+ const P=fabState();return 'Gamme du reconditionneur (données d’exemple) : '+P.map(x=>`${x.id} ${x.name}${x.cat?' ('+x.cat+')':''}, ${x.pub?'publié':x.miss?'données manquantes (attestation de contenu recyclé du fournisseur de cellules)':'signature en attente'}${x.fields?', champs à compléter : '+x.fields.filter(f=>f[1]==='À compléter').map(f=>f[0]).join(', '):''}`).join(' ; ')+'.'}
+function assistantPro(){
+ const k=S.session,sp=SP[k],L=(S.proChats=S.proChats||{})[k]||[],off=AIS==='off';
+ const bubbles=L.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):'<span class="ia">'+ic('spark',13)+' Réponse générée par IA</span><br>'+fmtAI(m.content)}</div>`).join('')+(S.busy?'<div class="msg a" id="live">Réflexion en cours…</div>':'');
+ const intro={entreprise:'Je peux vous aider à décider quoi faire d’un ordinateur, à préparer la sortie d’un appareil ou à vérifier vos obligations sur les données clients.',collectivite:'Je peux vous aider à présenter vos indicateurs, à rédiger une communication aux habitants ou à traiter les demandes d’accès dans les règles.',reconditionneur:'Je peux vous aider à compléter vos passeports produits, à vérifier vos obligations et à relancer un fournisseur.'}[k];
+ return `<div class="top"><div><span class="ai-tag">${ic('spark',16)} Vigie, l’assistant IA</span><h1 style="margin-top:6px">Posez votre question à Vigie</h1><p class="lead">Vigie connaît les données de votre espace ${sp.t.toLowerCase()} et le droit qui s’y applique.</p></div></div>
+ <div class="cols"><section class="panel"><div class="row" style="justify-content:flex-end;margin-bottom:8px">${L.length?'<button type="button" class="ghost" data-act="clearchat">Nouvelle conversation</button>':''}</div>
+ <div class="ok" style="margin-bottom:12px;display:flex;gap:10px;align-items:flex-start">${ic('spark',18)}<span><b>Vous échangez avec une intelligence artificielle</b> (Claude, d’Anthropic), pas avec une personne. Ses réponses peuvent contenir des erreurs : vérifiez avant d’agir.</span></div>
+ <div class="chat" id="chatBox">${L.length||S.busy?bubbles:`<div class="msg a">Bonjour, je suis Vigie. ${intro}</div>`}</div>
+ ${off?'<div class="alert">'+ic('warn',18)+'<span>Vigie n’est pas disponible dans cette vue. Ouvrez la démo depuis claude.ai, connecté à votre compte.</span></div>':`${L.length?'':`<div class="chips" style="margin-bottom:12px">${CHIPS_PRO[k].map(q=>`<button type="button" class="ghost" data-act="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+ <form class="aif" id="aiF"><label style="flex:1"><span class="small" style="font-weight:500">Votre message</span><textarea id="aiQ" rows="2" ${S.busy?'disabled':''}></textarea></label><button type="submit" ${S.busy||AIS!=='on'?'disabled':''}>${AIS==='wait'?'Connexion…':'Envoyer'}</button></form>`}</section>
+ <div class="stackp"><section class="panel"><h2>Ce que Vigie reçoit</h2><p style="font-size:15px;margin:0">${k==='collectivite'?'Les indicateurs agrégés de votre territoire et le nombre de demandes en attente. Jamais le nom ni l’adresse d’un habitant.':k==='entreprise'?'La liste de vos appareils (type, âge, état, garantie). Jamais le contenu des appareils ni les données de vos clients.':'La liste de vos produits et l’état de leurs passeports. Les données couvertes par le secret des affaires restent dans votre espace.'}</p></section>
+ <section class="panel"><h2>Pourquoi « Vigie »</h2><p style="font-size:15px;margin:0">Vigie veille sur les appareils et vous prévient. Nous avons choisi un nom qui n’est pas un prénom, pour qu’on ne la prenne jamais pour une personne (article 50 du règlement (UE) 2024/1689).</p></section></div></div>${foot}`}
+async function askPro(q){
+ if(!AI||S.busy)return;const k=S.session;S.proChats=S.proChats||{};const L=S.proChats[k]=S.proChats[k]||[];L.push({role:'user',content:q});S.busy=true;render();scrollChat();
+ const msgs=L.map((m,i)=>({role:m.role,content:i===0?SYSPRO[k]+'\n\n'+ctxPro()+'\n\nMessage : '+m.content:m.content}));ctrl=new AbortController();
+ try{const r=await AI(msgs,{cache:false,signal:ctrl.signal,onText:({text})=>{const el=document.getElementById('live');if(el){el.textContent=text;scrollChat()}}});L.push({role:'assistant',content:(r.text||'').trim()||'Pas de réponse.'})}
+ catch(e){L.push({role:'assistant',content:e&&e.code==='not_granted'?'Vigie n’a pas été autorisée dans cette vue.':e&&e.code==='rate_limited'?'Trop de demandes d’un coup, réessayez dans une minute.':(e&&e.text)||'Réponse impossible pour le moment, réessayez.'})}
+ S.busy=false;ctrl=null;save();render();scrollChat()}
+function assistant(){
+ if(S.session&&S.session!=='particulier')return assistantPro();
+ if(!isPlus())return `<div class="top"><div><span class="ai-tag">${ic('spark',16)} Vigie, l’assistant IA</span><h1 style="margin-top:6px">Décrivez la panne, l’assistant fait le tri</h1></div></div>`+lockBox('L’assistant IA fait partie de Numevia Plus','Premier diagnostic, garantie, bonus réparation et revente, à partir de la carte grise de vos appareils. 2,49 € par mois, ou offert par votre collectivité.');
+ const pool=S.devices.filter(d=>d.status!=='sorti');
+ if(!pool.length)return '<h1>Assistant</h1><p class="lead">Ajoutez d’abord un appareil à votre carnet.</p>';
+ if(!S.aiDev||!pool.find(d=>d.id===S.aiDev))S.aiDev=(pool[0]||S.devices[0]).id;
+ const d=S.devices.find(x=>x.id===S.aiDev),L=S.chats[d.id]||[];
+ const off=AIS==='off';
+ const bubbles=L.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):'<span class="ia">'+ic('spark',13)+' Réponse générée par IA</span><br>'+fmtAI(m.content)}${m.act&&ACTS[m.act]?`<br><button type="button" class="btn" data-act="aiact" data-a="${m.act}">${ACTS[m.act][1]}</button>`:''}</div>`).join('')+(S.busy?'<div class="msg a" id="live">Réflexion en cours…</div>':'');
+ return `<div class="top"><div><span class="ai-tag">${ic('spark',16)} Vigie, l’assistant IA</span><h1 style="margin-top:6px">Décrivez la panne, l’assistant fait le tri</h1><p class="lead">Premier diagnostic, garantie, bonus réparation, revente : il répond à partir de la carte grise de l’appareil choisi.</p></div></div>
+ <div class="cols"><section class="panel"><div class="row" style="justify-content:space-between;align-items:end;margin-bottom:12px"><label style="flex:1 1 240px">Appareil concerné<select id="aiDev">${pool.map(x=>`<option value="${esc(x.id)}" ${x.id===d.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>${L.length?'<button type="button" class="ghost" data-act="clearchat">Nouvelle conversation</button>':''}</div>
+ <div class="ok" style="margin-bottom:12px;display:flex;gap:10px;align-items:flex-start">${ic('spark',18)}<span><b>Vous échangez avec une intelligence artificielle</b> (Claude, d’Anthropic), pas avec une personne. Ses réponses peuvent contenir des erreurs : vérifiez avant d’agir.</span></div>
+ <div class="chat" id="chatBox">${L.length||S.busy?bubbles:`<div class="msg a">Bonjour, je suis Vigie, l’assistant IA de Numevia. Dites-moi ce qui ne va pas avec « ${esc(d.name)} », ou choisissez une question ci-dessous.</div>`}</div>
+ ${off?'<div class="alert">'+ic('warn',18)+'<span>L’assistant n’est pas disponible dans cette vue. Ouvrez la démo depuis claude.ai, connecté à votre compte.</span></div>':`${L.length?'':`<div class="chips" style="margin-bottom:12px">${CHIPS.map(q=>`<button type="button" class="ghost" data-act="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>`}
+ <form class="aif" id="aiF"><label style="flex:1"><span class="small" style="font-weight:500">Votre message</span><textarea id="aiQ" rows="2" placeholder="Ex. il s’éteint tout seul quand la batterie passe sous 30 %" ${S.busy?'disabled':''}></textarea></label><button type="submit" ${S.busy||AIS!=='on'?'disabled':''}>${AIS==='wait'?'Connexion…':'Envoyer'}</button></form>`}</section>
+ <div class="stackp"><section class="panel"><h2>Ce que l’assistant reçoit</h2><p style="font-size:15px">La catégorie de l’appareil, sa date de mise en service, sa garantie, son état et son historique de réparations.</p><p style="font-size:15px;margin:0"><b>Jamais</b> votre nom, votre adresse ni le contenu de l’appareil. Minimisation des données (RGPD, art. 5, 1, c).</p></section>
+ <section class="panel"><h2>Ses limites</h2><p style="font-size:15px">Conformément à l’article 50 du règlement (UE) 2024/1689 sur l’IA, l’appli vous indique quand vous parlez à une IA et signale ses réponses.</p><p style="font-size:15px;margin:0">C’est une aide à la décision. Il donne une information juridique générale, pas une consultation, et ne remplace pas le diagnostic d’un réparateur.</p></section></div></div>${foot}`}
+async function ask(q){
+ if(S.session&&S.session!=='particulier')return askPro(q);
+ const d=S.devices.find(x=>x.id===S.aiDev);if(!d||!AI||S.busy)return;
+ const L=S.chats[d.id]=S.chats[d.id]||[];L.push({role:'user',content:q});S.busy=true;render();scrollChat();
+ const msgs=L.map((m,i)=>({role:m.role,content:i===0?SYS+'\n\n'+ctx(d)+'\n\nMessage de la personne : '+m.content:m.content}));
+ let act=null;ctrl=new AbortController();
+ const tools=[{name:'suggerer_action',description:'Affiche sous ta réponse un bouton qui ouvre l’écran utile de l’application : garantie (lettre au vendeur), reparer (comparateur réparer ou racheter avec bonus réparation), separer (effacement des données avant don ou vente).',inputSchema:{type:'object',properties:{action:{type:'string',enum:['garantie','reparer','separer']}},required:['action']},execute:i=>{if(ACTS[i&&i.action])act=i.action;return 'Bouton affiché.'}}];
+ try{const r=await AI(msgs,{tools,cache:false,signal:ctrl.signal,onText:({text})=>{const el=document.getElementById('live');if(el){el.textContent=text;scrollChat()}}});
+  L.push({role:'assistant',content:(r.text||'').trim()||'Je n’ai pas de réponse à vous proposer.',act})}
+ catch(e){L.push({role:'assistant',content:e&&e.code==='not_granted'?'L’assistant n’a pas été autorisé dans cette vue.':e&&e.code==='rate_limited'?'Trop de demandes d’un coup, réessayez dans une minute.':(e&&e.text)||'Réponse impossible pour le moment, réessayez.'})}
+ S.busy=false;ctrl=null;save();render();scrollChat()}
+let VIS='wait';
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const frDate=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${d} ${MOIS[m-1]} ${y}`};
+async function shrink(file){try{const b=await createImageBitmap(file),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||file),'image/jpeg',.85))}catch(e){return file}}
+async function scanInvoice(file){
+ if(!AI||!file)return;S.scanning=true;S.scanMsg='';render();
+ try{const img=await shrink(file);
+  const r=await AI(`Voici la photo d’une facture ou d’un ticket d’achat d’un appareil électronique. Extrais uniquement les informations sur l’appareil, jamais le nom, l’adresse, le téléphone ou l’e-mail de l’acheteur.
+Réponds par un seul objet JSON, sans texte autour, avec ces clés :
+"name" : nom court de l’appareil (marque et modèle, 40 caractères au plus),
+"type" : exactement l’une de ces valeurs : "Ordinateur portable", "Smartphone", "Tablette", "Console de jeux",
+"date" : date d’achat au format AAAA-MM-JJ,
+"price" : prix TTC de l’appareil en nombre, sans symbole,
+"shop" : nom du vendeur,
+"cond" : "neuf" ou "reconditionné".
+Mets null pour toute valeur illisible. Si l’image n’est pas une facture d’appareil électronique, réponds {"erreur":"pas une facture"}.`,{images:[img],cache:false,modelTier:'default'});
+  const m=(r.text||'').match(/\{[\s\S]*\}/);const j=m?JSON.parse(m[0]):null;
+  if(!j||j.erreur){S.scanMsg='Cette photo ne ressemble pas à une facture d’appareil. Essayez avec une image plus nette, ou remplissez à la main.'}
+  else{const o={};if(typeof j.name==='string')o.name=j.name.slice(0,60);if(TI[j.type])o.type=j.type;if(/^\d{4}-\d{2}-\d{2}$/.test(j.date||''))o.date=j.date;if(typeof j.price==='number'&&j.price>=0)o.price=Math.round(j.price*100)/100;if(typeof j.shop==='string')o.shop=j.shop.slice(0,60);if(j.cond==='reconditionné'||j.cond==='neuf')o.cond=j.cond;
+   S.scan=o;S.scanMsg=Object.keys(o).length?'Facture lue. Vérifiez les champs avant d’enregistrer.':'Rien de lisible sur cette photo, remplissez à la main.'}}
+ catch(e){S.scanMsg=e&&e.code==='not_granted'?'La lecture par IA n’a pas été autorisée.':e&&e.code==='rate_limited'?'Trop de demandes, réessayez dans une minute.':'Lecture impossible, réessayez ou remplissez à la main.'}
+ S.scanning=false;render()}
+function scrollChat(){const b=document.getElementById('chatBox');if(b)b.scrollTop=b.scrollHeight}
+const parseFr=t=>{const m=String(t).match(/(\d{1,2}) (\S+) (\d{4})/);if(!m)return null;const i=MOIS.indexOf(m[2]);return i<0?null:new Date(+m[3],i,+m[1])};
+const N=(i,t,k)=>({i,t,k});
+const WF=[
+ {t:'Rappels de garantie',w:'Tous les jours à 8 h',n:[N('clock','Planification 8 h'),N('db','Lire les cartes grises'),N('scale','Moteur de règles : garantie < 60 jours'),N('spark','IA : rédiger le rappel','ai'),N('mail','Envoyer e-mail ou notification')],
+  law:'Message de service lié à l’exécution du contrat, pas de prospection (article L. 34-5 du code des postes et des communications électroniques). Désactivable dans les réglages.',run:outRappels},
+ {t:'Facture reçue par e-mail',w:'À chaque e-mail sur factures@numevia.fr',n:[N('mail','Réception e-mail'),N('doc','Extraire la pièce jointe'),N('spark','IA : lire la facture','ai'),N('scale','Moteur de règles : fin de garantie'),N('db','Carte grise à valider'),N('mail','Prévenir l’utilisateur')],
+  law:'La pièce jointe est supprimée après lecture, seules les données de l’appareil sont gardées (RGPD, art. 5, 1, c et e). L’utilisateur valide avant création (art. 22).',run:outFacture},
+ {t:'Panne déclarée',w:'Quand un utilisateur déclare une panne',n:[N('hook','Webhook de l’appli'),N('scale','Moteur de règles : garantie ou bonus'),N('filter','Réparateurs QualiRépar à moins de 5 km'),N('mail','Demandes de devis'),N('clock','Attendre 48 h'),N('db','Mettre à jour le comparateur')],
+  law:'Le réparateur reçoit la description de la panne, pas l’identité du client, tant que celui-ci n’a pas choisi son devis.',run:outPanne},
+ {t:'Revente et transfert',w:'Quand une attestation d’effacement est délivrée',n:[N('hook','Webhook attestation'),N('db','Générer le code de transfert'),N('mail','Envoyer le lien à l’acheteur'),N('db','Historique transmis, données du vendeur retirées')],
+  law:'Seul l’historique de l’appareil change de main : aucune donnée personnelle du vendeur n’est transmise.',run:outRevente},
+ {t:'Relance des fournisseurs',w:'Chaque lundi à 9 h',n:[N('clock','Planification lundi 9 h'),N('db','Passeports produits incomplets'),N('spark','IA : rédiger la relance','ai'),N('mail','E-mail au fournisseur'),N('db','Journal des relances')],
+  law:'Preuve des diligences du fabricant pour le passeport batterie (règlement (UE) 2023/1542, art. 77).',run:outRelance},
+ {t:'Rapport à la collectivité',w:'Le 1er de chaque mois',n:[N('clock','Planification mensuelle'),N('db','Agréger les chiffres'),N('filter','Anonymiser : groupes d’au moins 10 foyers'),N('doc','Générer le rapport PDF'),N('mail','Envoyer à la Métropole')],
+  law:'Des données réellement anonymisées sortent du champ du RGPD (considérant 26). Le seuil de 10 foyers évite de reconnaître quelqu’un.',run:outColl}];
+function outRappels(){const now=new Date(),L=[];S.devices.forEach(d=>{if(d.status!=='actif')return;const u=parseFr(d.until);if(!u||u<now)return;const j=Math.ceil((u-now)/864e5);L.push([d,j,u])});
+ const soon=L.filter(x=>x[1]<=60),next=L.filter(x=>x[1]>60).sort((a,b)=>a[1]-b[1])[0];
+ return `<b>${soon.length} rappel${soon.length>1?'s':''} envoyé${soon.length>1?'s':''} aujourd’hui.</b>${soon.length?'<ul>'+soon.map(([d,j])=>`<li>${esc(d.name)} : garantie terminée dans ${j} jours</li>`).join('')+'</ul>':''}${next?`<p style="margin:6px 0 0">Prochain rappel le ${new Date(next[2]-60*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})} pour « ${esc(next[0].name)} ».</p>`:''}`}
+function outFacture(){return `<b>Exemple d’exécution :</b> facture-ordinateur.pdf reçue, appareil lu (Ordinateur portable, acheté le 14 novembre 2026, 899 € TTC), fin de garantie calculée au 14 novembre 2028. Carte grise créée en attente de validation, pièce jointe supprimée. <span class="small">Exécution simulée.</span>`}
+function outPanne(){const P=S.devices.filter(d=>d.status==='actif'&&d.issue);if(!P.length)return '<b>Aucune panne en cours dans le carnet.</b>';
+ return '<b>'+P.length+' panne'+(P.length>1?'s':'')+' traitée'+(P.length>1?'s':'')+' :</b><ul>'+P.map(d=>{const g=garantie(d),[b]=BONUS[d.type];return `<li>${esc(d.name)} : ${g?'sous garantie, la lettre au vendeur est proposée avant tout devis':'hors garantie, bonus réparation de '+b+' € appliqué, 2 demandes de devis envoyées'}</li>`}).join('')+'</ul>'}
+function outRevente(){const D=S.devices.filter(d=>d.status==='sorti');return D.length?`<b>${D.length} appareil${D.length>1?'s':''} sorti${D.length>1?'s':''} du foyer.</b><ul>${D.map(d=>`<li>${esc(d.name)} : historique prêt à transmettre</li>`).join('')}</ul>`:'<b>Aucune attestation délivrée pour l’instant.</b> Faites sortir un appareil depuis sa carte grise pour déclencher ce workflow.'}
+function outRelance(){const M=fabState().filter(x=>x.miss&&!(S.fabRelance&&S.fabRelance[x.id]));return M.length?`<b>${M.length} relance${M.length>1?'s':''} envoyée${M.length>1?'s':''}.</b><ul>${M.map(x=>`<li>${esc(x.name)} : attestation de contenu recyclé demandée au fournisseur de cellules</li>`).join('')}</ul>`:'<b>Aucun passeport incomplet.</b>'}
+function outColl(){return '<b>Rapport de novembre envoyé à la Métropole Rives-de-Loire :</b> 4 812 foyers, 1 236 réparations orientées, 2 140 appareils sortis des tiroirs. Aucune donnée individuelle. <span class="small">Chiffres fictifs.</span>'}
+function coulisses(){S.wfOut=S.wfOut||{};
+ const run=S.wfRun;
+ return `<div class="top"><div><h1>Les coulisses de Numevia</h1><p class="lead">Six automatisations n8n tournent derrière l’appli. Le moteur de règles décide des droits, l’IA lit et rédige, n8n déclenche chaque étape au bon moment.</p></div></div>
+ <section class="panel" style="margin-bottom:20px"><div class="arch"><div class="box"><b>Appli Numevia</b><small class="small">carnet, cartes grises</small></div><span class="arr">⇄</span><div class="box hub"><b>n8n</b><small>auto-hébergé en France</small></div><span class="arr">⇄</span><div class="box"><b>Moteur de règles</b><small class="small">garantie, bonus</small></div><div class="box"><b>IA Claude</b><small class="small">lecture, rédaction</small></div><div class="box"><b>E-mail et notifications</b></div><div class="box"><b>Annuaire QualiRépar</b></div></div></section>
+ <div class="stackp">${WF.map((w,k)=>`<section class="panel wf"><div class="wfh"><div><h2 style="margin:0">${w.t}</h2><span class="small">${ic('clock',14)} ${w.w}</span></div><button type="button" class="ghost" data-act="runwf" data-w="${k}" ${run?'disabled':''}>${run&&run.k===k?'Exécution…':'Exécuter (simulation)'}</button></div>
+ <div class="chain">${w.n.map((n,i)=>`${i?'<span class="arr" aria-hidden="true">→</span>':''}<span class="node ${n.k||''} ${run&&run.k===k?(i<run.s?'done':i===run.s?'on':''):S.wfOut[k]?'done':''}"><span class="ni">${ic(n.i,16)}</span>${n.t}</span>`).join('')}</div>
+ ${S.wfOut[k]?`<div class="out">${S.wfOut[k]}</div>`:''}
+ <p class="small" style="margin:0"><b>Point juridique :</b> ${w.law}</p></section>`).join('')}</div>
+ <p class="foot">n8n est utilisé ici comme outil interne, ce que permet sa licence (Sustainable Use License), puisque Numevia ne vend pas n8n lui-même. Exécutions simulées sur les données de la démo.</p>`}
+const ENTD=()=>({saved:0,co2:0,pick:'NV-001',tab:'comp',years:3,prix:{rep:180,rec:520,neu:900},cert:null,devices:[
+ {id:'NV-001',name:'Portable accueil',type:'Ordinateur portable',year:2019,warranty:'Expirée',state:'Lent, batterie faible',kwh:25,status:'actif',hist:[['mars 2019','Achat neuf, 849 €'],['juin 2023','Remplacement du clavier, 65 €']]},
+ {id:'NV-002',name:'Portable négociateur 1',type:'Ordinateur portable',year:2020,warranty:'Expirée',state:'Bon',kwh:24,status:'actif',hist:[['sept. 2020','Achat neuf, 920 €']]},
+ {id:'NV-003',name:'Portable négociateur 2',type:'Ordinateur portable',year:2019,warranty:'Expirée',state:'Écran fissuré',kwh:25,status:'actif',hist:[['mars 2019','Achat neuf, 849 €']]},
+ {id:'NV-004',name:'Écran 24 pouces, accueil',type:'Écran',year:2018,warranty:'Expirée',state:'Bon',kwh:30,status:'actif',hist:[['janv. 2018','Achat neuf, 160 €']]},
+ {id:'NV-005',name:'Portable direction',type:'Ordinateur portable',year:2024,warranty:'Jusqu’au 15 mars 2027',state:'Bon',kwh:18,status:'actif',hist:[['mars 2024','Achat reconditionné, 610 €, garantie 3 ans']]},
+ {id:'NV-006',name:'Ancien portable du placard',type:'Ordinateur portable',year:2016,warranty:'Expirée',state:'Hors service',kwh:0,status:'dormant',hist:[['2016','Achat neuf'],['2022','Rangé au placard, données clients non effacées']]}]});
+const ETYPES={'Ordinateur portable':20,'Ordinateur fixe':60,'Écran':28,'Imprimante':30,'Smartphone':4,'Tablette':6};
+function entForm(){return `<form class="panel" id="entF" style="margin-bottom:20px"><h2>Nouvel appareil du parc</h2>
+ <div class="row"><label style="flex:2 1 220px">Nom<input id="eName" required placeholder="Portable assistante"></label><label style="flex:1 1 170px">Type<select id="eType">${Object.keys(ETYPES).map(t=>`<option>${t}</option>`).join('')}</select></label><label style="flex:0 1 110px">Année d’achat<input id="eYear" type="number" min="2010" max="2026" value="2026" required></label></div>
+ <div class="row" style="margin-top:10px"><label style="flex:1 1 140px">Acheté<select id="eCond"><option>neuf</option><option>reconditionné</option></select></label><label style="flex:1 1 120px">Prix (€)<input id="ePrice" type="number" min="0"></label><label style="flex:1 1 170px">État<input id="eState" value="Bon"></label><label style="flex:1 1 170px">Garantie jusqu’au<input id="eWarr" type="date"></label></div>
+ <div class="row" style="margin-top:14px"><button type="submit">Créer le passeport</button><button type="button" class="ghost" data-act="ecancel">Annuler</button></div></form>`}
+const entState=()=>{if(!S.ent)S.ent=ENTD();return S.ent};
+const ESC={rep:['Réparer',10,40],rec:['Reconditionné',30,25],neu:['Neuf',156,0]};
+function ecalc(E,d){const y=E.years,k0=d.kwh||25,kwh={rep:k0,rec:Math.round(k0*.8),neu:Math.round(k0*.72)},r={};
+ for(const k in ESC){const [n,fab,m]=ESC[k];r[k]={n,cost:E.prix[k]+m*y+kwh[k]*y*.25,co2:fab+kwh[k]*y*.052,kwh:kwh[k]}}return r}
+const epill=d=>d.status==='sorti'?'<span class="pill x">Sorti, certifié</span>':d.status==='dormant'?'<span class="pill w">Données non effacées</span>':d.decided?'<span class="pill">Décision prise</span>':d.year<=2019?'<span class="pill w">À examiner</span>':'<span class="pill">En service</span>';
+function entreprises(){
+ const E=entState();let d=E.devices.find(x=>x.id===E.pick)||E.devices[0];E.pick=d.id;
+ const out=E.devices.filter(x=>x.status==='sorti').length,dorm=E.devices.filter(x=>x.status==='dormant').length,act=E.devices.filter(x=>x.status==='actif').length;
+ const tab=d.status!=='actif'?'out':E.tab;
+ let body='';
+ if(tab==='comp'){const r=ecalc(E,d),best=Object.keys(r).sort((a,b)=>(r[a].cost/r.neu.cost+r[a].co2/r.neu.co2)-(r[b].cost/r.neu.cost+r[b].co2/r.neu.co2))[0];
+  body=`<div class="row" style="margin-bottom:14px"><label style="flex:1 1 110px">Durée d’usage<select id="eYears"><option value="3" ${E.years==3?'selected':''}>3 ans</option><option value="5" ${E.years==5?'selected':''}>5 ans</option></select></label><label style="flex:1 1 110px">Réparation (€)<input id="eRep" type="number" min="0" value="${E.prix.rep}"></label><label style="flex:1 1 110px">Reconditionné (€)<input id="eRec" type="number" min="0" value="${E.prix.rec}"></label><label style="flex:1 1 110px">Neuf (€)<input id="eNeu" type="number" min="0" value="${E.prix.neu}"></label></div>
+  <div class="scen">${Object.entries(r).map(([k,v])=>`<div class="sc ${k===best?'best':''}"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${v.n}</h3>${k===best?'<span class="pill">Recommandé</span>':''}</div><div class="price">${fmt(v.cost)} €</div><small>sur ${E.years} ans, électricité et maintenance comprises<br>${fmt(v.co2)} kg CO₂e</small><button type="button" class="${k===best?'':'ghost'} full" style="margin-top:10px" data-echoose="${k}" ${d.decided?'disabled':''}>${d.decided===k?'Retenu':'Retenir'}</button></div>`).join('')}</div>
+  <p class="small" style="margin:10px 0 0">Électricité à 0,25 € et 0,052 kg CO₂e le kWh ; fabrication d’un portable neuf environ 156 kg CO₂e, reconditionnement 30 kg, réparation 10 kg. Ordres de grandeur de démonstration.</p>`}
+ else if(E.cert&&E.cert.id===d.id){body=`<div class="cert paper"><span class="small">Certificat de sortie</span><h2 style="margin:2px 0 0">N° ${esc(E.cert.num)}</h2><div class="pq">${qr(E.cert.num)}<div style="font-size:15px"><p><b>${esc(d.name)}</b> (${esc(d.id)})</p><p>Données effacées et vérifiées le ${esc(E.cert.stamp)}.</p><p style="margin:0">Filière : ${esc(E.cert.way)}.</p></div></div><p class="small" style="margin:12px 0 0">Atteste les étapes déclarées par l’entreprise. Sécurité des données : RGPD, art. 5 et 32. Déchets d’équipements électriques et électroniques : code de l’environnement, art. L. 541-2 et R. 543-172 et suivants.</p></div>`}
+ else if(d.status==='sorti'){body='<p class="small" style="margin:0">Cet appareil a quitté l’agence avec un certificat de sortie.</p>'}
+ else{body=`<div class="steps">${['Fichiers utiles sauvegardés sur le serveur de l’agence','Comptes déconnectés (messagerie, logiciel de transaction, cloud)','Disque effacé de façon sécurisée, selon les recommandations de la CNIL','Vérifié : l’appareil redémarre sans aucune donnée de l’agence'].map(t=>`<label><input type="checkbox" class="est"> ${t}</label>`).join('')}</div>
+  <label style="margin-top:12px">Filière<select id="eWay"><option>Don à une association (réemploi)</option><option>Revente à un reconditionneur</option><option>Collecte DEEE par un éco-organisme agréé</option></select></label>
+  <button type="button" class="full" id="ecertBtn" data-act="ecert" style="margin-top:14px" disabled>Générer le certificat de sortie</button>`}
+ return `<div class="top"><div><span class="small">Agence Horizon Immobilier, 10 salariés (entreprise fictive)</span><h1 style="margin-top:4px">Le parc informatique de l’agence</h1><p class="lead">Chaque ordinateur a son passeport. Numevia compare réparer, reconditionné ou neuf en coût total, et prouve qu’un appareil a quitté l’agence sans données clients.</p></div><button type="button" data-act="eadd">${ic('plus',18)} Ajouter un appareil</button></div>${E.adding?entForm():''}
+ <div class="kpis">${[[fmt(E.saved)+' €','économisés par rapport au neuf'],[fmt(E.co2)+' kg','de CO₂e évités'],[act,'appareils en service'],[out,out>1?'sorties certifiées':'sortie certifiée']].map(([b,t])=>`<div class="panel kpi"><div><b>${b}</b><span>${t}</span></div></div>`).join('')}</div>
+ ${dorm?`<div class="alert" style="margin-bottom:16px">${ic('warn',18)}<span>${dorm} appareil dort au placard avec des données clients non effacées. Sélectionnez-le pour le faire sortir proprement.</span></div>`:''}
+ <div class="cols"><section class="panel"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:nowrap"><div style="flex:1 1 auto"><span class="small">Passeport ${esc(d.id)}</span><h2 style="margin:2px 0 6px">${esc(d.name)}</h2>${epill(d)}<p style="font-size:15px;margin:10px 0 0">${esc(d.type)} acheté en ${esc(d.year)}. État : ${esc(d.state)}. Garantie : ${esc(d.warranty.toLowerCase())}.${d.kwh?' Consommation : '+d.kwh+' kWh par an.':''}</p></div>${qr(d.id)}</div>
+ ${d.status==='actif'?`<div class="tabs" role="group" aria-label="Action sur l’appareil"><button type="button" data-etab="comp" aria-pressed="${tab==='comp'}">Comparer les options</button><button type="button" data-etab="out" aria-pressed="${tab==='out'}">Faire sortir l’appareil</button></div>`:'<div style="height:16px"></div>'}
+ ${body}
+ <h3 style="margin-top:18px">Historique</h3><ul class="tl">${d.hist.map(([t,x])=>`<li><time>${esc(t)}</time>${esc(x)}</li>`).join('')}</ul></section>
+ <div class="stackp"><section class="panel"><h2>Appareils</h2>${E.devices.map(x=>`<button type="button" class="dc paper full" style="margin-bottom:10px;${x.id===d.id?'border:2px solid var(--g)':''}" data-ent="${x.id}"><span class="code"><span>${esc(x.id)}, ${x.year}</span>${epill(x)}</span><span class="nm"><span class="ico">${ic(x.type==='Smartphone'?'phone':x.type==='Tablette'?'tablet':'laptop',20)}</span><span><b>${esc(x.name)}</b><small>${esc(x.state)}</small></span></span></button>`).join('')}</section>
+ <section class="panel"><h2>Numevia Entreprises</h2><p style="font-size:15px">Inventaire du parc, comparateur en coût total, certificats de sortie et alertes de fin de garantie.</p><div class="ok"><b>17 € par mois</b> pour une entreprise de moins de 20 postes.</div></section></div></div>
+ <p class="foot">Démonstration : entreprise, appareils et prix fictifs. Prix et facteurs d’émission à remplacer par des valeurs sourcées (Base Empreinte de l’ADEME, devis réels).</p>`}
+const R={compte,login,entreprises,coulisses,assistant,accueil:home,appareil,offres,projet,donnees,collectivite,fabricants};
+const PWD='Numevia-Demo-2027';
+const COLLS=['Métropole Rives-de-Loire','Communauté de communes du Val Fleuri','Ville de Saint-Aubin-sur-Loire'];
+const DEMO_P='foyer.martin@demo.numevia.eu';
+const DEMO_ACCTS=[{login:DEMO_P,pw:PWD,plan:'coll',coll:COLLS[0],name:'Foyer Martin'},{login:'camille.durand@demo.numevia.eu',pw:PWD,plan:'free',name:'Camille Durand'}];
+const accts=()=>{if(!S.accts)S.accts=JSON.parse(JSON.stringify(DEMO_ACCTS));return S.accts};
+const me=()=>accts().find(a=>a.login===S.user);
+const isPlus=()=>{const a=me();return !!a&&(a.plan==='plus'||a.plan==='coll')};
+const planLabel=a=>a.plan==='coll'?'Numevia Plus offert par '+a.coll:a.plan==='plus'?'Numevia Plus, '+(a.cycle==='an'?'24 € par an':'2,49 € par mois'):'Formule gratuite';
+function loadUser(login){S.devStore=S.devStore||{};const st=S.devStore[login];if(st){S.devices=st.devices;S.gain=st.gain;S.co2=st.co2;S.chats=st.chats||{}}else{S.devices=login===DEMO_P?INIT().devices:[];S.gain=0;S.co2=0;S.chats={}}S.pick=null;S.cert=null;S.adding=false}
+function storeUser(){if(S.user){S.devStore=S.devStore||{};S.devStore[S.user]={devices:S.devices,gain:S.gain,co2:S.co2,chats:S.chats}}}
+const lockBox=(t,x)=>`<section class="panel lock"><span class="pill">Numevia Plus</span><h2 style="margin-top:8px">${t}</h2><p style="font-size:15px">${x}</p><a class="btn" href="#compte">Découvrir Numevia Plus</a></section>`;
+const FREE_F=['Carnet jusqu’à 3 appareils, avec leur carte grise','Vos droits en un clic et la lettre au vendeur','Comparateur réparer, reconditionné ou neuf','Effacement guidé et attestation','Export et suppression de vos données'];
+const PLUS_F=['Appareils illimités','Rappels avant la fin de chaque garantie et alertes','Lecture des factures par IA','Vigie, l’assistant IA de diagnostic','Deux devis de réparateurs QualiRépar, bonus déduit','Suivi de la valeur de revente','Pack revente inclus, au lieu de 4,90 €'];
+const rndPw=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';let o='';for(let i=0;i<10;i++){o+=c[Math.floor(Math.random()*c.length)];if(i===4)o+='-'}return o};
+const SP={
+ particulier:{t:'Particulier',i:'home',d:'Le carnet des appareils du foyer',home:'accueil',login:'foyer.martin@demo.numevia.eu',name:'Foyer Martin',sub:'Offert par la Métropole Rives-de-Loire',nav:[['accueil','home','Mes appareils'],['assistant','spark','Vigie, assistant IA'],['compte','user','Mon compte']],extra:['appareil']},
+ entreprise:{t:'Entreprise',i:'brief',d:'Le parc informatique d’une TPE',home:'entreprises',login:'agence.horizon@demo.numevia.eu',name:'Agence Horizon Immobilier',sub:'Numevia Entreprises, 17 € par mois',nav:[['entreprises','brief','Parc informatique'],['assistant','spark','Vigie, assistant IA']],extra:[]},
+ collectivite:{t:'Collectivité',i:'city',d:'Le tableau de bord du territoire',home:'collectivite',login:'metropole.rdl@demo.numevia.eu',name:'Métropole Rives-de-Loire',sub:'Licence collectivité',nav:[['collectivite','city','Tableau de bord'],['assistant','spark','Vigie, assistant IA']],extra:[]},
+ reconditionneur:{t:'Reconditionneur',i:'factory',d:'Les passeports produits d’une gamme',home:'fabricants',login:'volteo@demo.numevia.eu',name:'Voltéo',sub:'Option reconditionneurs et fabricants',nav:[['fabricants','factory','Passeports produits'],['assistant','spark','Vigie, assistant IA']],extra:[]}};
+const COMMON=[['offres','tag','Offres'],['projet','map','Notre projet'],['coulisses','flow','Coulisses (n8n)'],['donnees','lock','Vos données']];
+const VSP={compte:'particulier',accueil:'particulier',appareil:'particulier',assistant:'particulier',entreprises:'entreprise',collectivite:'collectivite',fabricants:'reconditionneur'};
+function allowed(){const sp=SP[S.session];return sp.nav.map(n=>n[0]).concat(sp.extra,COMMON.map(n=>n[0]))}
+const CX=h=>{const m=h.match(/^connexion-(particulier|entreprise|collectivite|reconditionneur)$/);return m?m[1]:h==='inscription'?'particulier':null};
+function applyHash(){const h=location.hash.slice(1),k=CX(h);if(k){S.loginSp=k;S.loginErr='';S.loginId='';S.reqDone=null;if(k==='particulier')S.pMode=h==='inscription'?'signup':'compte'}}
+function view(){const h=location.hash.slice(1),k=CX(h);if(k)return S.session===k?SP[k].home:'login';if(!S.session||!SP[S.session])return 'login';return VIEWS.includes(h)&&allowed().includes(h)?h:SP[S.session].home}
+function pLogin(){
+ const m=S.pMode||'compte',err=S.loginErr?`<p class="err" role="alert">${esc(S.loginErr)}</p>`:'';
+ const tabs=`<div class="ptabs" role="group" aria-label="Type de compte"><button type="button" data-pmode="compte" aria-pressed="${m==='compte'||m==='signup'}">Compte Numevia</button><button type="button" data-pmode="coll" aria-pressed="${m==='coll'||m==='request'}">Via ma collectivité</button></div>`;
+ const collSel=id=>`<label>Votre collectivité<select id="${id}">${COLLS.map(c=>`<option ${S.pColl===c?'selected':''}>${c}</option>`).join('')}</select></label>`;
+ if(m==='signup')return tabs+`<form id="pSign" novalidate><label>Adresse e-mail<input id="sMail" type="email" autocomplete="email" required></label><label style="margin-top:12px">Mot de passe (8 caractères au moins)<input id="sPw" type="password" autocomplete="new-password"></label><label style="margin-top:12px">Confirmer le mot de passe<input id="sPw2" type="password" autocomplete="new-password"></label>
+  <label class="chk"><input type="checkbox" id="sCgu"> J’accepte les conditions générales d’utilisation et j’ai lu la politique de confidentialité.</label>${err}
+  <button type="submit" class="full" style="margin-top:16px">Créer mon compte gratuit</button></form><p class="small" style="margin-top:10px">Formule gratuite sans engagement. Numevia Plus, à 2,49 € par mois, peut être activé plus tard depuis votre compte. <button type="button" class="lnk" data-pmode="compte">J’ai déjà un compte</button></p>`;
+ if(m==='request'){
+  if(S.reqDone)return tabs+`<div class="ok"><b>Demande envoyée à ${esc(S.reqDone)}.</b><br>La collectivité vérifie que vous habitez sur son territoire, puis vous recevez par e-mail votre identifiant et un mot de passe provisoire, que vous pourrez changer.</div><p class="small" style="margin-top:10px">Démonstration : connectez-vous à l’espace collectivité pour valider la demande. <button type="button" class="lnk" data-pmode="coll">Retour à la connexion</button></p>`;
+  return tabs+`<form id="pReq" novalidate><p class="small" style="margin:0 0 10px">Première connexion : demandez vos identifiants à votre collectivité. Elle n’a besoin que de ces informations pour vérifier que vous habitez sur son territoire.</p>${collSel('rColl')}
+  <div class="row" style="margin-top:12px"><label style="flex:1 1 160px">Prénom<input id="rFirst" autocomplete="given-name"></label><label style="flex:1 1 160px">Nom<input id="rLast" autocomplete="family-name"></label></div>
+  <label style="margin-top:12px">Adresse<input id="rAddr" autocomplete="street-address" placeholder="12 rue des Tilleuls"></label>
+  <div class="row" style="margin-top:12px"><label style="flex:0 1 130px">Code postal<input id="rCp" inputmode="numeric" autocomplete="postal-code"></label><label style="flex:1 1 180px">Commune<input id="rCity" autocomplete="address-level2"></label></div>
+  <label style="margin-top:12px">Adresse e-mail, pour recevoir vos identifiants<input id="rMail" type="email" autocomplete="email"></label>
+  <label class="chk"><input type="checkbox" id="rOk"> J’accepte que ces informations soient transmises à ma collectivité pour vérifier mon domicile. Mon adresse est supprimée dès que la demande est traitée.</label>${err}
+  <button type="submit" class="full" style="margin-top:16px">Envoyer ma demande</button></form><p class="small" style="margin-top:10px">Minimisation des données (RGPD, art. 5, 1, c) : ni date de naissance, ni téléphone, ni justificatif. <button type="button" class="lnk" data-pmode="coll">J’ai déjà mes identifiants</button></p>`}
+ if(m==='coll')return tabs+`<form id="pLogC" novalidate>${collSel('cColl')}<label style="margin-top:12px">Identifiant fourni par la collectivité<input id="cId" autocomplete="username" value="${esc(S.loginId||'')}" placeholder="rdl-48213"></label><label style="margin-top:12px">Mot de passe<input id="cPw" type="password" autocomplete="current-password"></label>${err}
+  <button type="submit" class="full" style="margin-top:16px">Se connecter</button></form><p class="small" style="margin-top:10px">Numevia Plus est offert aux habitants des collectivités partenaires. <button type="button" class="lnk" data-pmode="request">Première connexion ? Demander mes identifiants</button></p>`;
+ return tabs+`<form id="pLog" novalidate><label>Adresse e-mail<input id="lId" type="email" autocomplete="username" value="${esc(S.loginId||'')}" placeholder="vous@exemple.fr"></label><label style="margin-top:12px">Mot de passe<input id="lPw" type="password" autocomplete="current-password"></label>${err}
+  <button type="submit" class="full" style="margin-top:16px">Se connecter</button></form><p class="small" style="margin-top:10px">Pas encore de compte ? <button type="button" class="lnk" data-pmode="signup">Créer un compte gratuit</button></p>`}
+function compte(){
+ const a=me();if(!a)return '';const fm=S.flash;S.flash='';const msg=fm?`<div class="alert" style="margin-bottom:16px">${ic('warn',18)}<span>${esc(fm)}</span></div>`:'';
+ const fl=l=>'<ul>'+l.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+ let ab;
+ if(a.plan==='coll')ab=`<div class="ok"><b>Numevia Plus, offert par ${esc(a.coll)}.</b> Vous n’avez rien à payer. L’accès dure tant que vous habitez sur son territoire et que la collectivité reste partenaire.</div>`;
+ else if(a.plan==='plus')ab=`<div class="ok"><b>${esc(planLabel(a))}</b>, depuis le ${esc(a.since||today())}. Sans engagement, résiliable à tout moment.</div><button type="button" class="ghost" data-act="unsub" style="margin-top:12px">${S.unsubAsk?'Confirmer la résiliation':'Résilier mon abonnement'}</button>${S.unsubAsk?'<p class="small" style="margin:8px 0 0">Vous gardez Numevia Plus jusqu’à la fin de la période payée.</p>':''}`;
+ else ab=`<div class="plans"><div class="plan"><h3>Formule gratuite</h3><div class="pr">0 €</div><span class="small">Votre formule actuelle</span>${fl(FREE_F)}</div>
+  <div class="plan hi"><h3>Numevia Plus</h3><div class="pr">2,49 € <span class="small">par mois</span></div><span class="small">ou 24 € par an, soit deux mois offerts</span>${fl(PLUS_F)}<div class="row"><button type="button" data-act="sub" data-cycle="mois">S’abonner, 2,49 € par mois</button><button type="button" class="ghost" data-act="sub" data-cycle="an">24 € par an</button></div></div></div>
+  <p class="small" style="margin:12px 0 0">Paiement simulé. Droit de rétractation de quatorze jours (article L. 221-18 du code de la consommation), résiliation en ligne en trois clics (article L. 215-1-1). Vos droits de consommateur, l’effacement de vos données et leur export restent gratuits pour tous.</p>`;
+ return `<div class="top"><div><h1>Mon compte</h1><p class="lead">${esc(a.name||a.login)} · identifiant <b>${esc(a.login)}</b></p></div></div>${msg}
+ <section class="panel" style="margin-bottom:16px"><h2>Mon abonnement</h2>${ab}</section>
+ <div class="two"><form class="panel" id="pwF" novalidate><h2>Changer mon mot de passe</h2>${a.plan==='coll'?'<p class="small" style="margin:0 0 10px">Si vous utilisez encore le mot de passe provisoire envoyé par votre collectivité, remplacez-le ici.</p>':''}
+ <label>Mot de passe actuel<input id="pw0" type="password" autocomplete="current-password"></label><label style="margin-top:10px">Nouveau mot de passe (8 caractères au moins)<input id="pw1" type="password" autocomplete="new-password"></label><label style="margin-top:10px">Confirmer<input id="pw2" type="password" autocomplete="new-password"></label>
+ ${S.pwMsg?`<p class="${S.pwOk?'small':'err'}" style="margin:10px 0 0">${esc(S.pwMsg)}</p>`:''}<button type="submit" style="margin-top:14px">Enregistrer</button></form>
+ <section class="panel"><h2>Mes données</h2><p style="font-size:15px">Voir, exporter ou supprimer les données de votre carnet.</p><a class="btn ghost" href="#donnees">Gérer mes données</a></section></div>`}
+function login(){
+ const h=location.hash.slice(1),pre=S.loginSp||VSP[h]||'particulier',sp=SP[pre];
+ return `<div class="login"><div class="lside"><a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="6" width="22" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 25h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M17 3.5c6 0 10 3 11 9.5-6 1-10-2.5-11-9.5z" fill="#4caf50"/></svg>Numevia</a>
+ <div><h2>La carte grise de vos appareils</h2><p>Un seul service pour les foyers, les entreprises, les collectivités et les reconditionneurs. Chacun a son espace.</p></div>
+ <div class="cg paper" style="color:#12201a;border-color:transparent;background-color:#e7eee0"><div class="hd"><div><span>Carte grise Numevia</span><strong style="font-size:20px">Ordinateur portable de la maison</strong></div></div><div class="fields"><div class="f"><span class="k"><i>B</i>Mise en service</span><b>12 mars 2020</b></div><div class="f"><span class="k"><i>E</i>Garantie légale</span><b>Fin le 12 mars 2022</b></div></div></div></div>
+ <div class="lform"><h1 style="font-size:clamp(28px,3vw,36px)">Connexion</h1>${S.session&&SP[S.session]?`<div class="alert" style="margin:8px 0 0">${ic('warn',18)}<span>Vous êtes connecté à l’espace ${SP[S.session].t.toLowerCase()}. Pour ouvrir l’espace ${sp.t.toLowerCase()}, déconnectez-vous d’abord.</span></div><div class="row" style="margin-top:14px"><button type="button" data-act="logoutHere">Se déconnecter</button><a class="btn ghost" href="#${SP[S.session].home}">Revenir à mon espace</a></div></div></div>`:`<p class="lead">Choisissez votre espace, puis connectez-vous.</p>
+ <div class="spaces" role="group" aria-label="Espace">${Object.entries(SP).map(([k,v])=>`<button type="button" class="sp" data-sp="${k}" aria-pressed="${k===pre}"><span class="ico">${ic(v.i,22)}</span><span><b>${v.t}</b><small>${v.d}</small></span></button>`).join('')}</div>
+${pre==='particulier'?pLogin():`<form id="logF" novalidate><label>Identifiant<input id="lId" type="email" autocomplete="username" value="${esc(S.loginId||'')}" placeholder="${esc(sp.login)}"></label>
+ <label style="margin-top:12px">Mot de passe<input id="lPw" type="password" autocomplete="current-password"></label>
+ ${S.loginErr?`<p class="err" role="alert">${esc(S.loginErr)}</p>`:''}
+ <button type="submit" class="full" style="margin-top:16px">Se connecter à l’espace ${sp.t.toLowerCase()}</button></form>`}
+ <div class="demo"><b>Accès de démonstration</b><p class="small" style="margin:4px 0 8px">Identifiants fictifs, valables uniquement pour cette démo. Même mot de passe pour les quatre espaces : <code>${PWD}</code></p>
+ <ul style="margin:0;padding-left:18px">${[['particulier','Particulier, via sa collectivité',DEMO_P],['particulier2','Particulier, formule gratuite','camille.durand@demo.numevia.eu'],...Object.entries(SP).filter(([k])=>k!=='particulier').map(([k,v])=>[k,v.t,v.login])].map(([k,t,l])=>`<li>${t} : <code>${l}</code> <button type="button" class="ghost" data-fill="${k}" style="min-height:32px;padding:0 10px;font-size:13px;margin-left:4px">Remplir</button></li>`).join('')}</ul><p class="small" style="margin:8px 0 0">Pour tester une demande d’accès : demandez vos identifiants depuis « Via ma collectivité » (Métropole Rives-de-Loire), puis connectez-vous à l’espace collectivité pour la valider.</p></div>
+ <p class="small" style="margin-top:16px">Pour changer d’espace, déconnectez-vous depuis le menu.</p></div></div>`}`}
+let last='';
+function render(){
+ let v=view();
+ document.getElementById('shell').classList.toggle('nolog',v==='login');
+ if(v==='login'){document.getElementById('app').innerHTML=login();last='login';return}
+ const sp=SP[S.session];
+ const pa=S.session==='particulier'?me():null;document.getElementById('who').innerHTML=`<b>${esc(pa?(pa.name||pa.login):sp.name)}</b>${esc(pa?planLabel(pa):sp.sub)}<br><span class="small">${esc(pa?pa.login:sp.login)}</span><button type="button" class="ghost" data-act="logout">Se déconnecter</button>`;if(v==='appareil'&&!dev()){S.pick=S.devices[0]&&S.devices[0].id}
+ document.getElementById('nav').innerHTML=[`Espace ${sp.t.toLowerCase()}`,...sp.nav,'Numevia',...COMMON].map(n=>typeof n==='string'?`<span class="sec">${n}</span>`:`<a href="#${n[0]}" ${n[0]===v||(v==='appareil'&&n[0]==='accueil')?'aria-current="page"':''}>${ic(n[1],19)}${n[2]}</a>`).join('');
+ document.getElementById('app').innerHTML=`<div class="acct"><span class="ico" style="width:34px;height:34px">${ic(sp.i,18)}</span><span><b>${esc(pa?(pa.name||pa.login):sp.name)}</b><small>Espace ${sp.t.toLowerCase()} · ${esc(pa?pa.login:sp.login)}</small></span><button type="button" class="ghost" data-act="logoutHere">Se déconnecter</button></div>`+R[v]();
+ if(last!==v+S.pick)window.scrollTo(0,0);last=v+S.pick;
+}
+const go=v=>{if(location.hash.slice(1)===v)render();else location.hash=v};
+const app=document.getElementById('app');
+const say=t=>{const m=document.getElementById('msg');if(m)m.textContent=t};
+const copy=t=>{try{navigator.clipboard.writeText(t).then(()=>say('Copié.'),()=>say('Copie refusée, sélectionnez le texte.'))}catch(e){say('Copie refusée.')}};
+app.addEventListener('click',e=>{
+ const pm=e.target.closest('[data-pmode]');if(pm){S.pMode=pm.dataset.pmode;S.loginErr='';if(pm.dataset.pmode!=='request')S.reqDone=null;render();return}
+ const ro=e.target.closest('[data-reqok]');if(ro){const q=(S.requests||[]).find(x=>x.id===ro.dataset.reqok);if(!q)return;let lg;do{lg='rdl-'+String(10000+Math.floor(Math.random()*90000))}while(accts().find(a=>a.login===lg));const pw=rndPw();
+  accts().push({login:lg,pw,plan:'coll',coll:q.coll,name:q.first+' '+q.last,email:q.email});q.status='validée';q.login=lg;delete q.addr;delete q.cp;delete q.city;S.lastCreds={name:q.first+' '+q.last,login:lg,pw,email:q.email};save();render();return}
+ const rn=e.target.closest('[data-reqno]');if(rn){S.requests=(S.requests||[]).filter(x=>x.id!==rn.dataset.reqno);S.lastCreds=null;save();render();return}
+ const spb=e.target.closest('[data-sp]');if(spb&&!S.session){S.loginSp=spb.dataset.sp;S.loginErr='';S.loginId='';render();return}
+ const fl=e.target.closest('[data-fill]');if(fl){const k=fl.dataset.fill;S.loginErr='';if(k==='particulier'){S.loginSp='particulier';S.pMode='coll';S.pColl=COLLS[0];S.loginId=DEMO_P}else if(k==='particulier2'){S.loginSp='particulier';S.pMode='compte';S.loginId='camille.durand@demo.numevia.eu'}else{S.loginSp=k;S.loginId=SP[k].login}render();const pw=document.getElementById('lPw')||document.getElementById('cPw');if(pw){pw.value=PWD;pw.focus()}return}
+ const en=e.target.closest('[data-ent]');if(en){const E=entState();E.pick=en.dataset.ent;const x=E.devices.find(y=>y.id===E.pick);E.tab=x.status==='actif'?'comp':'out';save();render();return}
+ const et=e.target.closest('[data-etab]');if(et){entState().tab=et.dataset.etab;save();render();return}
+ const ec=e.target.closest('[data-echoose]');if(ec){const E=entState(),ed=E.devices.find(x=>x.id===E.pick);if(ed.decided)return;const r=ecalc(E,ed),k=ec.dataset.echoose,v=r[k];
+  E.saved+=Math.max(0,r.neu.cost-v.cost);E.co2+=Math.max(0,r.neu.co2-v.co2);ed.decided=k;ed.hist.push([today(),`Décision : ${v.n.toLowerCase()}, ${fmt(v.cost)} € sur ${E.years} ans, ${fmt(v.co2)} kg CO₂e`]);save();render();return}
+ const pk=e.target.closest('[data-pick]');if(pk){e.preventDefault();S.pick=pk.dataset.pick;S.sub='hist';S.devis=null;S.accident=false;S.letter=false;save();go('appareil');return}
+ const sb=e.target.closest('[data-sub]');if(sb){S.sub=sb.dataset.sub;save();render();return}
+ const fb=e.target.closest('[data-fab]');if(fb){S.fabSel=fb.dataset.fab;save();render();return}
+ const sg=e.target.closest('[data-sign]');if(sg){fabState().find(x=>x.id===S.fabSel)[sg.dataset.sign]=true;save();render();return}
+ const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act,d=dev();
+ if(act==='logoutHere'){if(S.session==='particulier'){storeUser();S.user=null}S.session=null;S.lastCreds=null;save();render();return}
+ if(act==='switch'){if(S.session==='particulier'){storeUser();S.user=null}S.session=null;S.loginSp=a.dataset.sp;S.loginId='';S.loginErr='';save();go(SP[a.dataset.sp].home);return}
+ if(act==='eadd'){entState().adding=true;render();const n=document.getElementById('eName');if(n)n.focus();return}
+ if(act==='ecancel'){entState().adding=false;render();return}
+ if(act==='fadd'){S.fabAdding=true;render();const n=document.getElementById('fName');if(n)n.focus();return}
+ if(act==='fcancel'){S.fabAdding=false;render();return}
+ if(act==='ecert'){const E=entState(),ed=E.devices.find(x=>x.id===E.pick),now=new Date(),way=document.getElementById('eWay').value;
+  E.cert={id:ed.id,num:'CS-'+now.getFullYear()+'-'+String(Math.floor(now.getTime()/1000)%100000).padStart(5,'0'),stamp:now.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}),way};
+  ed.status='sorti';ed.hist.push([today(),`Certificat ${E.cert.num} : données effacées, ${way.toLowerCase()}`]);save();render();return}
+ if(act==='runwf'){if(S.wfRun)return;const k=+a.dataset.w,w=WF[k];S.wfOut=S.wfOut||{};delete S.wfOut[k];S.wfRun={k,s:0};render();
+  const tick=()=>{S.wfRun.s++;if(S.wfRun.s>=w.n.length){S.wfOut[k]=w.run();S.wfRun=null;save()}render();if(S.wfRun)setTimeout(tick,550)};setTimeout(tick,550);return}
+ if(act==='askai'){S.aiDev=d.id;go('assistant');return}
+ if(act==='chip'){ask(a.dataset.q);return}
+ if(act==='clearchat'&&S.session!=='particulier'){if(ctrl)ctrl.abort();if(S.proChats)delete S.proChats[S.session];S.busy=false;save();render();return}
+ if(act==='clearchat'){const id=S.aiDev;if(ctrl)ctrl.abort();delete S.chats[id];S.busy=false;save();render();return}
+ if(act==='aiact'){const t=ACTS[a.dataset.a];if(!t)return;S.pick=S.aiDev;S.sub=t[0];S.devis=null;S.accident=false;S.letter=false;save();go('appareil');return}
+ if(act==='sub'){const u=me();u.plan='plus';u.cycle=a.dataset.cycle;u.since=today();S.flash='';S.unsubAsk=false;save();render();return}
+ if(act==='unsub'){if(!S.unsubAsk){S.unsubAsk=true;render();return}const u=me();u.plan='free';S.unsubAsk=false;save();render();return}
+ if(act==='add'&&!isPlus()&&S.devices.filter(x=>x.status!=='sorti').length>=3){S.flash='La formule gratuite est limitée à 3 appareils. Passez à Numevia Plus pour en ajouter d’autres.';go('compte');return}
+ if(act==='add'){S.adding=true;render();const n=document.getElementById('aName');if(n)n.focus();return}
+ if(act==='cancel'){S.adding=false;S.scan=null;S.scanMsg='';render();return}
+ if(act==='letter'){S.letter=true;render();return}
+ if(act==='copyLetter'){copy(lettre(d));return}
+ if(act==='accident'){S.accident=true;render();return}
+ if(act==='repair'){const [b,seuil]=BONUS[d.type],[c0,,c2]=CO2[d.type],p2=PRIX[d.type][2],devis=S.devis??PRIX[d.type][0],bonus=!garantie(d)&&devis>=seuil?Math.min(b,devis):0;
+  S.gain+=Math.max(0,p2-(devis-bonus));S.co2+=c0-c2;d.issue='';d.hist.push([today(),`Réparé : ${fmt(devis)} € dont ${bonus} € de bonus réparation`]);S.sub='hist';save();render();return}
+ if(act==='cert'){const now=new Date(),way=document.getElementById('way').value;S.cert={id:d.id,num:'AT-'+now.getFullYear()+'-'+String(Math.floor(now.getTime()/1000)%100000).padStart(5,'0'),stamp:now.toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}),way};
+  d.status='sorti';d.hist.push([today(),`Données effacées, ${way.toLowerCase()} (attestation ${S.cert.num})`]);S.sub='sortie';save();render();return}
+ if(act==='transfer'){S.cert.tr='TR-'+Math.random().toString(36).slice(2,8).toUpperCase();d.hist.push([today(),'Historique transmis au nouveau propriétaire']);save();render();return}
+ if(act==='pack'){S.cert.pack=true;d.hist.push([today(),'Pack revente : attestation vérifiable en ligne']);save();render();return}
+ if(act==='copyAd'){copy(`${d.type} acheté en ${d.year}, données entièrement effacées (attestation Numevia ${S.cert.num}). Historique de l’appareil consultable par QR code.`);return}
+ if(act==='relance'){S.fabRelance=S.fabRelance||{};S.fabRelance[S.fabSel]=true;save();render();return}
+ if(act==='pub'){fabState().find(x=>x.id===S.fabSel).pub=true;save();render();return}
+ if(act==='export'){const j=JSON.stringify(S.devices.map(({id,name,type,year,bought,until,status,hist})=>({id,name,type,year,bought,until,status,hist})),null,2);
+  document.getElementById('dataOut').innerHTML=`<p class="small">Vos données dans un format qu’une autre appli peut relire.</p><pre>${esc(j)}</pre><span id="msg" class="small"></span>`;copy(j);return}
+ if(act==='erase'){if(S.eraseAsk){S=INIT();save();go('accueil');return}S.eraseAsk=true;render();return}
+});
+app.addEventListener('submit',e=>{
+ if(e.target.id==='pLog'||e.target.id==='pLogC'){e.preventDefault();const c=e.target.id==='pLogC',idv=document.getElementById(c?'cId':'lId').value.trim(),id=idv.toLowerCase(),pw=document.getElementById(c?'cPw':'lPw').value,col=c?document.getElementById('cColl').value:null;
+  const u=accts().find(x=>x.login===id);
+  if(!u||u.pw!==pw){S.loginId=idv;S.pColl=col||S.pColl;S.loginErr='Identifiant ou mot de passe incorrect.';render();return}
+  if(c&&(u.plan!=='coll'||u.coll!==col)){S.loginId=idv;S.pColl=col;S.loginErr=u.plan==='coll'?'Ce compte est rattaché à '+u.coll+'.':'Ce compte n’est pas rattaché à une collectivité. Utilisez l’onglet « Compte Numevia ».';render();return}
+  if(!c&&u.plan==='coll'){S.pMode='coll';S.pColl=u.coll;S.loginId=idv;S.loginErr='Ce compte passe par votre collectivité : cochez-la dans l’onglet « Via ma collectivité ».';render();return}
+  S.session='particulier';S.user=u.login;loadUser(u.login);S.loginErr='';S.loginId='';S.loginSp=null;S.pMode=null;save();go('accueil');return}
+ if(e.target.id==='pSign'){e.preventDefault();const m=document.getElementById('sMail').value.trim().toLowerCase(),p1=document.getElementById('sPw').value,p2=document.getElementById('sPw2').value;
+  S.loginErr=!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)?'Adresse e-mail invalide.':accts().find(x=>x.login===m)?'Un compte existe déjà avec cette adresse.':p1.length<8?'Le mot de passe doit faire 8 caractères au moins.':p1!==p2?'Les deux mots de passe ne correspondent pas.':!document.getElementById('sCgu').checked?'Vous devez accepter les conditions générales d’utilisation.':'';
+  if(S.loginErr){render();return}
+  accts().push({login:m,pw:p1,plan:'free',name:m.split('@')[0]});S.session='particulier';S.user=m;loadUser(m);S.pMode=null;S.loginSp=null;save();go('accueil');return}
+ if(e.target.id==='pReq'){e.preventDefault();const g=id=>document.getElementById(id).value.trim(),q={id:'Q'+Date.now(),coll:g('rColl'),first:g('rFirst'),last:g('rLast'),addr:g('rAddr'),cp:g('rCp'),city:g('rCity'),email:g('rMail').toLowerCase(),date:today(),status:'attente'};
+  S.pColl=q.coll;S.loginErr=!q.first||!q.last||!q.addr||!q.cp||!q.city?'Tous les champs sont nécessaires pour vérifier votre domicile.':!/^\d{5}$/.test(q.cp)?'Code postal à 5 chiffres.':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(q.email)?'Adresse e-mail invalide.':!document.getElementById('rOk').checked?'Vous devez accepter la transmission à votre collectivité.':'';
+  if(S.loginErr){render();return}
+  S.requests=S.requests||[];S.requests.push(q);S.reqDone=q.coll;save();render();return}
+ if(e.target.id==='pwF'){e.preventDefault();const u=me(),a0=document.getElementById('pw0').value,a1=document.getElementById('pw1').value,a2=document.getElementById('pw2').value;
+  S.pwOk=false;S.pwMsg=a0!==u.pw?'Mot de passe actuel incorrect.':a1.length<8?'Le nouveau mot de passe doit faire 8 caractères au moins.':a1!==a2?'Les deux mots de passe ne correspondent pas.':'';
+  if(!S.pwMsg){u.pw=a1;S.pwOk=true;S.pwMsg='Mot de passe modifié.'}save();render();return}
+ if(e.target.id==='logF'){e.preventDefault();const h=location.hash.slice(1),k=S.loginSp||VSP[h]||'particulier',id=document.getElementById('lId').value.trim().toLowerCase(),pw=document.getElementById('lPw').value;
+  if(id===SP[k].login&&pw===PWD){S.session=k;S.loginErr='';S.loginId='';S.loginSp=null;save();go(SP[k].home)}
+  else{S.loginId=document.getElementById('lId').value;S.loginErr=Object.values(SP).some(v=>v.login===id)&&id!==SP[k].login?'Cet identifiant correspond à un autre espace. Choisissez le bon espace au-dessus.':'Identifiant ou mot de passe incorrect.';render()}return}
+ if(e.target.id==='entF'){e.preventDefault();const E=entState(),v=id=>document.getElementById(id).value.trim(),n=v('eName');if(!n)return;
+  const t=v('eType'),y=Math.min(2026,Math.max(2010,+v('eYear')||2026)),cond=v('eCond'),pr=v('ePrice'),w=v('eWarr');
+  const num=Math.max(0,...E.devices.map(x=>+String(x.id).replace(/\D/g,'')||0))+1,id='NV-'+String(num).padStart(3,'0');
+  E.devices.push({id,name:n,type:t,year:y,warranty:w?'Jusqu’au '+frDate(w):'À renseigner',state:v('eState')||'Bon',kwh:ETYPES[t]||20,status:'actif',hist:[[String(y),`Achat ${cond}${pr?', '+fmt(+pr)+' €':''}`],[today(),'Ajouté au parc dans Numevia']]});
+  E.pick=id;E.tab='comp';E.adding=false;save();render();return}
+ if(e.target.id==='fabF'){e.preventDefault();const P=fabState(),v=id=>document.getElementById(id).value.trim(),n=v('fName');if(!n)return;
+  let id=v('fRef')||('NV-P'+(P.length+1));while(P.find(x=>x.id===id))id+='-2';
+  const cat=v('fCat'),co2=v('fCo2'),life=v('fLife'),parts=v('fParts'),bat=/Batterie/.test(cat),todo='À compléter';
+  const fields=[['Catégorie',cat,'Déclaration du fabricant','Public'],['Empreinte carbone'+(bat?' (art. 7)':''),co2?co2+' kg CO₂e':todo,'ACV simplifiée, Base Empreinte ADEME','Public'],['Durée de vie ou garantie',life||todo,'Fiche technique','Public'],['Pièces détachées',parts?'Disponibles jusqu’en '+parts:todo,'Guide de réparation','Réparateurs'],bat?['Contenu recyclé (art. 8)',todo,'Attestation du fournisseur','Public']:['Historique de reconditionnement','Tests et pièces remplacées, ajoutés à chaque appareil','Rapport de reconditionnement','Public']];
+  P.push({id,name:n,cat,env:false,jur:false,pub:false,scans:0,miss:false,fields});S.fabSel=id;S.fabAdding=false;save();render();return}
+if(e.target.id==='aiF'){e.preventDefault();const q=document.getElementById('aiQ').value.trim();if(q)ask(q);return}
+ if(e.target.id!=='addF')return;e.preventDefault();const n=document.getElementById('aName').value.trim(),iso=document.getElementById('aDate').value;if(!n||!iso)return;
+ const t=document.getElementById('aType').value,y=+iso.slice(0,4),price=document.getElementById('aPrice').value,shop=document.getElementById('aShop').value.trim(),cond=document.getElementById('aCond').value;
+ const id='MV-'+String(S.devices.length+1).padStart(2,'0'),[yy,mm,dd]=iso.split('-');
+ const h=`Achat ${cond}${shop?' chez '+shop:''}${price?', '+fmt(+price)+' €':''}${S.scan?' (lu sur la facture par IA, vérifié)':''}`;
+ S.devices.push({id,name:n,type:t,year:y,bought:frDate(iso),until:frDate(`${y+2}-${mm}-${dd}`),status:'actif',issue:'',hist:[[MOIS[+mm-1].slice(0,4)+'. '+y,h]]});
+ S.adding=false;S.scan=null;S.scanMsg='';S.pick=id;S.sub='hist';save();go('appareil')});
+app.addEventListener('change',e=>{
+ if(['eYears','eRep','eRec','eNeu'].includes(e.target.id)){const E=entState(),v=Math.max(0,+e.target.value||0);if(e.target.id==='eYears')E.years=v;else E.prix[{eRep:'rep',eRec:'rec',eNeu:'neu'}[e.target.id]]=v;save();render();return}
+ if(e.target.classList.contains('est')){const b=document.getElementById('ecertBtn');if(b)b.disabled=![...document.querySelectorAll('.est')].every(c=>c.checked);return}
+ if(e.target.id==='aFile'){const f=e.target.files&&e.target.files[0];if(f)scanInvoice(f);return}
+ if(e.target.id==='aiDev'){S.aiDev=e.target.value;save();render();scrollChat();return}
+ if(e.target.id==='devis'){S.devis=Math.max(0,+e.target.value||0);save();render()}
+ if(e.target.classList.contains('st')){const b=document.getElementById('certBtn');if(b)b.disabled=![...document.querySelectorAll('.st')].every(c=>c.checked)}
+});
+app.addEventListener('keydown',e=>{if(e.target.id==='aiQ'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();const q=e.target.value.trim();if(q)ask(q)}});
+document.getElementById('who').addEventListener('click',e=>{if(e.target.closest('[data-act=logout]')){if(S.session==='particulier'){storeUser();S.user=null}S.session=null;S.flash='';S.pwMsg='';S.lastCreds=null;S.pMode=null;S.reqDone=null;S.loginSp=null;S.loginErr='';S.eraseAsk=false;save();go('accueil')}});
+window.addEventListener('hashchange',()=>{S.eraseAsk=false;applyHash();render();scrollChat()});
+S.busy=false;S.wfRun=null;
+applyHash();render();scrollChat();
+(async()=>{try{AI=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){AI=null}AIS=AI?'on':'off';try{VIS=AI&&(await AI.limits()).images?'on':'off'}catch(e){VIS='off'}render()})();
+}
+</script>
+</body>
+</html>
