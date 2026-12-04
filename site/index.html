@@ -234,6 +234,9 @@ const s=document.getElementById('qr');let h=0;for(const c of 'MV-01')h=(h*31+c.c
 const fin=(x,y)=>`<rect x="${x*c}" y="${y*c}" width="${7*c}" height="${7*c}" fill="#12201a"/><rect x="${(x+1)*c}" y="${(y+1)*c}" width="${5*c}" height="${5*c}" fill="#fff"/><rect x="${(x+2)*c}" y="${(y+2)*c}" width="${3*c}" height="${3*c}" fill="#12201a"/>`;
 for(let y=0;y<n;y++)for(let x=0;x<n;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;h=(h*1103515245+12345)>>>0;if(h>>>16&1)r+=`<rect x="${x*c}" y="${y*c}" width="${c}" height="${c}" fill="#12201a"/>`}
 if(s)s.innerHTML=r+fin(0,0)+fin(14,0)+fin(0,14);
+// En local (fichier ou localhost), les liens vers les versions publiées sur claude.ai ouvrent les pages du dépôt.
+if(location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)){const L={XUB95Xz1asoN3A5yJ6TmdZ:'../demo/index.html',AkecWWxDJtJXWVJFDZWdSk:'../mobile/index.html',BJogvj7ceT8iJUF2sBEMn6:'../site/index.html'};
+for(const a of document.querySelectorAll('a[href^="https://claude.ai/artifact/"]')){const m=a.getAttribute('href').match(/artifact\/([^#?]+)(.*)$/);if(m&&L[m[1]])a.setAttribute('href',L[m[1]]+m[2])}}
 }
 </script>
 </body>

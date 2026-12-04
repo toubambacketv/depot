@@ -338,6 +338,9 @@ scr.addEventListener('submit',e=>{e.preventDefault();
 scr.addEventListener('keydown',e=>{if(e.target.id==='aiQ'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();const q=e.target.value.trim();if(q)ask(q)}});
 render();
 (async()=>{try{AI=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){AI=null}AIS=AI?'on':'off';try{VIS=AI&&(await AI.limits()).images?'on':'off'}catch(e){VIS='off'}render()})();
+// En local (fichier ou localhost), les liens vers les versions publiées sur claude.ai ouvrent les pages du dépôt.
+if(location.protocol==='file:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)){const L={XUB95Xz1asoN3A5yJ6TmdZ:'../demo/index.html',AkecWWxDJtJXWVJFDZWdSk:'../mobile/index.html',BJogvj7ceT8iJUF2sBEMn6:'../site/index.html'};
+for(const a of document.querySelectorAll('a[href^="https://claude.ai/artifact/"]')){const m=a.getAttribute('href').match(/artifact\/([^#?]+)(.*)$/);if(m&&L[m[1]])a.setAttribute('href',L[m[1]]+m[2])}}
 }
 </script>
 </body>
